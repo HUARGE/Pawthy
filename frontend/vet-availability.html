@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pawthy | Clinic Availability</title>
-    <link rel="stylesheet" href="css/vet.css">
+    <link rel="stylesheet" href="css/vet.css?v=4">
     <script src="js/vet.js" defer></script>
 </head>
 
@@ -23,10 +23,11 @@
             <a href="vet-observations.html">Health Observations</a>
             <a href="vet-clinical.html">Clinical Records</a>
             <a href="vet-vaccinations.html">Vaccinations</a>
+            <a href="vet-reminders.html">Vaccination Reminders</a>
             <a href="vet-availability.html" class="active">
                 Clinic Availability
             </a>
-            <button disabled>Appointments</button>
+            <a href="vet-appointments.html">Appointments</a>
 
             <button id="signOutButton" class="logout-button">
                 Sign Out
@@ -42,6 +43,44 @@
                 <p>Manage available and unavailable clinic hours.</p>
             </div>
         </header>
+
+        <!-- CLINIC SETTINGS -->
+
+        <section class="clinic-settings-grid">
+
+            <article class="owners-panel clinic-setting-card">
+
+                <h2>Weekly Working Hours</h2>
+
+                <p>Configure the regular working hours of your clinic.</p>
+
+                <p id="workingHoursSummary">
+                    Working hours are not loaded yet.
+                </p>
+
+                <button id="editWorkingHoursButton">
+                    Edit Working Hours
+                </button>
+
+            </article>
+
+            <article class="owners-panel clinic-setting-card">
+
+                <h2>Clinic Contact</h2>
+
+                <p>Manage the phone number displayed to pet owners.</p>
+
+                <p id="clinicPhoneDisplay">—</p>
+
+                <button id="editClinicContactButton">
+                    Edit Contact Number
+                </button>
+
+            </article>
+
+        </section>
+
+        <!-- AVAILABILITY CALENDAR -->
 
         <section class="owners-panel">
 
@@ -72,6 +111,7 @@
             </div>
 
             <div class="calendar-legend">
+
                 <span class="legend-item">
                     <span class="legend-color available"></span>
                     Available
@@ -81,6 +121,12 @@
                     <span class="legend-color busy"></span>
                     Busy / Unavailable
                 </span>
+
+                <span class="legend-item">
+                    <span class="legend-color closed"></span>
+                    Closed
+                </span>
+
             </div>
 
             <p id="availabilityMessage" role="status">
@@ -93,7 +139,13 @@
 
         </section>
 
+        <footer>
+            Pawthy — Veterinary Management System
+        </footer>
+
     </main>
+
+    <!-- ADD TIME BLOCK -->
 
     <dialog id="availabilityModal" class="owner-modal pet-modal">
 
@@ -128,6 +180,193 @@
 
                 <button type="submit" id="saveAvailabilityButton" disabled>
                     Save Time Block
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- WEEKLY WORKING HOURS -->
+
+    <dialog id="workingHoursModal" class="owner-modal pet-modal">
+
+        <h2>Weekly Working Hours</h2>
+
+        <p>
+            Set opening and closing times for each working day.
+            Mark non-working days as closed.
+        </p>
+
+        <form id="workingHoursForm">
+
+            <div class="working-hours-table">
+
+                <div class="working-hours-heading">
+                    <span>Day</span>
+                    <span>Open</span>
+                    <span>Start</span>
+                    <span>End</span>
+                </div>
+
+                <div class="working-day" data-day="monday">
+
+                    <label for="mondayOpen">Monday</label>
+
+                    <input type="checkbox" id="mondayOpen">
+
+                    <input type="time" id="mondayStart"
+                           aria-label="Monday opening time" disabled>
+
+                    <input type="time" id="mondayEnd"
+                           aria-label="Monday closing time" disabled>
+
+                </div>
+
+                <div class="working-day" data-day="tuesday">
+
+                    <label for="tuesdayOpen">Tuesday</label>
+
+                    <input type="checkbox" id="tuesdayOpen">
+
+                    <input type="time" id="tuesdayStart"
+                           aria-label="Tuesday opening time" disabled>
+
+                    <input type="time" id="tuesdayEnd"
+                           aria-label="Tuesday closing time" disabled>
+
+                </div>
+
+                <div class="working-day" data-day="wednesday">
+
+                    <label for="wednesdayOpen">Wednesday</label>
+
+                    <input type="checkbox" id="wednesdayOpen">
+
+                    <input type="time" id="wednesdayStart"
+                           aria-label="Wednesday opening time" disabled>
+
+                    <input type="time" id="wednesdayEnd"
+                           aria-label="Wednesday closing time" disabled>
+
+                </div>
+
+                <div class="working-day" data-day="thursday">
+
+                    <label for="thursdayOpen">Thursday</label>
+
+                    <input type="checkbox" id="thursdayOpen">
+
+                    <input type="time" id="thursdayStart"
+                           aria-label="Thursday opening time" disabled>
+
+                    <input type="time" id="thursdayEnd"
+                           aria-label="Thursday closing time" disabled>
+
+                </div>
+
+                <div class="working-day" data-day="friday">
+
+                    <label for="fridayOpen">Friday</label>
+
+                    <input type="checkbox" id="fridayOpen">
+
+                    <input type="time" id="fridayStart"
+                           aria-label="Friday opening time" disabled>
+
+                    <input type="time" id="fridayEnd"
+                           aria-label="Friday closing time" disabled>
+
+                </div>
+
+                <div class="working-day" data-day="saturday">
+
+                    <label for="saturdayOpen">Saturday</label>
+
+                    <input type="checkbox" id="saturdayOpen">
+
+                    <input type="time" id="saturdayStart"
+                           aria-label="Saturday opening time" disabled>
+
+                    <input type="time" id="saturdayEnd"
+                           aria-label="Saturday closing time" disabled>
+
+                </div>
+
+                <div class="working-day" data-day="sunday">
+
+                    <label for="sundayOpen">Sunday</label>
+
+                    <input type="checkbox" id="sundayOpen">
+
+                    <input type="time" id="sundayStart"
+                           aria-label="Sunday opening time" disabled>
+
+                    <input type="time" id="sundayEnd"
+                           aria-label="Sunday closing time" disabled>
+
+                </div>
+
+            </div>
+
+            <p id="workingHoursError" role="alert"></p>
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancelWorkingHoursButton">
+                    Cancel
+                </button>
+
+                <button type="submit" id="saveWorkingHoursButton" disabled>
+                    Save Working Hours
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- CLINIC CONTACT -->
+
+    <dialog id="clinicContactModal" class="owner-modal">
+
+        <h2>Edit Clinic Contact</h2>
+
+        <p>
+            This phone number will be visible to pet owners
+            who wish to contact the clinic.
+        </p>
+
+        <form id="clinicContactForm">
+
+            <label for="clinicPhoneInput">
+                Clinic Phone Number *
+            </label>
+
+            <input
+                type="tel"
+                id="clinicPhoneInput"
+                placeholder="+90 555 123 45 67"
+                autocomplete="tel"
+                required
+            >
+
+            <p class="contact-help">
+                Pet owners can call this number to arrange appointments.
+            </p>
+
+            <p id="clinicContactError" role="alert"></p>
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancelClinicContactButton">
+                    Cancel
+                </button>
+
+                <button type="submit" id="saveClinicContactButton" disabled>
+                    Save Contact Number
                 </button>
 
             </div>

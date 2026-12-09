@@ -1171,3 +1171,453 @@ if (document.body.classList.contains("vet-page")) {
         });
     }
 }
+
+// Edit Pet Profile and Clinical Profile Photo
+
+const editPetForm = document.getElementById("editPetForm");
+
+if (editPetForm) {
+
+    const editModal = document.getElementById("editPetModal");
+    const species = document.getElementById("editPetSpecies");
+    const otherGroup = document.getElementById("editOtherSpeciesGroup");
+    const otherSpecies = document.getElementById("editOtherSpecies");
+    const lifeStage = document.getElementById("editPetLifeStage");
+    const birthDate = document.getElementById("editPetBirthDate");
+    const microchip = document.getElementById("editMicrochipStatus");
+    const chipGroup = document.getElementById("editMicrochipNumberGroup");
+    const chipNumber = document.getElementById("editMicrochipNumber");
+
+    const now = new Date();
+
+    birthDate.max = new Date(
+        now.getTime() - now.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    const stages = {
+        cat: ["Kitten", "Adult", "Senior"],
+        dog: ["Puppy", "Adult", "Senior"],
+        other: ["Juvenile", "Adult", "Senior"]
+    };
+
+    function updateEditSpecies() {
+
+        const isOther = species.value === "other";
+
+        otherGroup.hidden = !isOther;
+        otherSpecies.required = isOther;
+
+        if (!isOther) {
+            otherSpecies.value = "";
+        }
+
+        lifeStage.replaceChildren(
+            new Option("Select life stage", "")
+        );
+
+        (stages[species.value] || []).forEach(stage => {
+            lifeStage.add(
+                new Option(stage, stage.toLowerCase())
+            );
+        });
+    }
+
+    function updateEditMicrochip() {
+
+        const hasChip = microchip.value === "yes";
+
+        chipGroup.hidden = !hasChip;
+        chipNumber.required = hasChip;
+
+        if (!hasChip) {
+            chipNumber.value = "";
+        }
+    }
+
+    species.addEventListener("change", updateEditSpecies);
+
+    microchip.addEventListener("change", updateEditMicrochip);
+
+    document.getElementById("cancelEditPetButton")
+        .addEventListener("click", () => {
+            editModal.close();
+        });
+
+    editPetForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        document.getElementById("editPetError").textContent =
+            "Backend integration is pending.";
+    });
+}
+
+
+// Clinical Profile Photo Preview
+
+const petPhotoForm = document.getElementById("petPhotoForm");
+
+if (petPhotoForm) {
+
+    const photoModal = document.getElementById("petPhotoModal");
+    const photoInput = document.getElementById("petPhotoInput");
+    const preview = document.getElementById("petPhotoPreview");
+    const placeholder = document.getElementById("petPhotoPlaceholder");
+    const error = document.getElementById("petPhotoError");
+
+    let previewUrl = null;
+
+    function clearPhotoPreview() {
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        preview.removeAttribute("src");
+        preview.hidden = true;
+        placeholder.hidden = false;
+    }
+
+    photoInput.addEventListener("change", () => {
+
+        clearPhotoPreview();
+
+        error.textContent = "";
+
+        const file = photoInput.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+
+            error.textContent =
+                "Please select a JPG, PNG or WebP image.";
+
+            photoInput.value = "";
+            return;
+        }
+
+        previewUrl = URL.createObjectURL(file);
+
+        preview.src = previewUrl;
+        preview.hidden = false;
+        placeholder.hidden = true;
+    });
+
+    preview.addEventListener("error", () => {
+
+        clearPhotoPreview();
+        photoInput.value = "";
+
+        error.textContent =
+            "The selected image could not be opened.";
+    });
+
+    document.getElementById("cancelPetPhotoButton")
+        .addEventListener("click", () => {
+            photoModal.close();
+        });
+
+    photoModal.addEventListener("close", () => {
+
+        clearPhotoPreview();
+        petPhotoForm.reset();
+        error.textContent = "";
+    });
+
+    petPhotoForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        error.textContent =
+            "Backend integration is pending.";
+    });
+}
+// Edit Clinical Record
+
+const editClinicalForm = document.getElementById("editClinicalForm");
+
+if (editClinicalForm) {
+
+    const editModal = document.getElementById("editClinicalModal");
+    const detailsModal = document.getElementById("clinicalDetailsModal");
+    const editDate = document.getElementById("editVisitDate");
+    const editError = document.getElementById("editClinicalError");
+
+    const now = new Date();
+    const localDate = new Date(
+        now.getTime() - now.getTimezoneOffset() * 60000
+    );
+
+    editDate.max = localDate.toISOString().split("T")[0];
+
+    document.getElementById("editClinicalButton")
+        .addEventListener("click", () => {
+
+            editError.textContent = "";
+
+            const fields = {
+                editClinicalRecordId: "clinicalDetailId",
+                editClinicalPet: "clinicalDetailPet",
+                editVisitDate: "clinicalDetailDate",
+                editClinicalDiagnosis: "clinicalDetailDiagnosis",
+                editClinicalTreatment: "clinicalDetailTreatment",
+                editClinicalMedication: "clinicalDetailMedication",
+                editClinicalNotes: "clinicalDetailNotes"
+            };
+
+            Object.entries(fields).forEach(([target, source]) => {
+
+                const value = document.getElementById(source)
+                    .textContent.trim();
+
+                document.getElementById(target).value =
+                    value === "—" ? "" : value;
+
+            });
+
+            const visitType = document
+                .getElementById("clinicalDetailType")
+                .textContent.trim();
+
+            const typeSelect = document.getElementById("editVisitType");
+
+            const matchingOption = Array.from(typeSelect.options)
+                .find(option =>
+                    option.value === visitType ||
+                    option.textContent.trim() === visitType
+                );
+
+            typeSelect.value = matchingOption
+                ? matchingOption.value
+                : "";
+
+            detailsModal.close();
+            editModal.showModal();
+
+        });
+
+    document.getElementById("cancelEditClinicalButton")
+        .addEventListener("click", () => {
+            editModal.close();
+        });
+
+    editClinicalForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        editError.textContent =
+            "Backend integration is pending.";
+
+    });
+
+}
+// Weekly Working Hours and Clinic Contact
+
+const workingHoursForm = document.getElementById("workingHoursForm");
+
+if (workingHoursForm) {
+
+    const modal = document.getElementById("workingHoursModal");
+    const error = document.getElementById("workingHoursError");
+
+    const days = [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+    ];
+
+    function validateWorkingHours() {
+
+        let valid = true;
+
+        days.forEach(day => {
+
+            const open = document.getElementById(day + "Open");
+            const start = document.getElementById(day + "Start");
+            const end = document.getElementById(day + "End");
+
+            end.setCustomValidity("");
+
+            if (open.checked && start.value && end.value) {
+
+                if (end.value <= start.value) {
+
+                    end.setCustomValidity(
+                        "Closing time must be after opening time."
+                    );
+
+                    valid = false;
+
+                }
+
+            }
+
+        });
+
+        error.textContent = valid
+            ? ""
+            : "Closing time must be after opening time.";
+
+        return valid;
+
+    }
+
+    days.forEach(day => {
+
+        const open = document.getElementById(day + "Open");
+        const start = document.getElementById(day + "Start");
+        const end = document.getElementById(day + "End");
+
+        function updateDay() {
+
+            start.disabled = !open.checked;
+            end.disabled = !open.checked;
+
+            start.required = open.checked;
+            end.required = open.checked;
+
+            if (open.checked) {
+
+                if (!start.value) start.value = "09:00";
+                if (!end.value) end.value = "18:00";
+
+            }
+
+            validateWorkingHours();
+
+        }
+
+        open.addEventListener("change", updateDay);
+        start.addEventListener("change", validateWorkingHours);
+        end.addEventListener("change", validateWorkingHours);
+
+        updateDay();
+
+    });
+
+    document.getElementById("editWorkingHoursButton")
+        .addEventListener("click", () => {
+
+            validateWorkingHours();
+            modal.showModal();
+
+        });
+
+    document.getElementById("cancelWorkingHoursButton")
+        .addEventListener("click", () => {
+
+            workingHoursForm.reset();
+
+            days.forEach(day => {
+
+                document.getElementById(day + "Open")
+                    .dispatchEvent(new Event("change"));
+
+            });
+
+            error.textContent = "";
+            modal.close();
+
+        });
+
+    workingHoursForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        if (validateWorkingHours()) {
+
+            error.textContent =
+                "Backend integration is pending.";
+
+        }
+
+    });
+
+}
+
+
+// Clinic Contact Number
+
+const clinicContactForm = document.getElementById("clinicContactForm");
+
+if (clinicContactForm) {
+
+    const modal = document.getElementById("clinicContactModal");
+    const phone = document.getElementById("clinicPhoneInput");
+    const error = document.getElementById("clinicContactError");
+
+    function validateClinicPhone() {
+
+        const normalized = phone.value.replace(/[\s()-]/g, "");
+
+        const valid = /^\+?\d{7,15}$/.test(normalized);
+
+        phone.setCustomValidity(
+            valid || !phone.value
+                ? ""
+                : "Enter a valid phone number."
+        );
+
+        error.textContent = valid || !phone.value
+            ? ""
+            : "Please enter a valid phone number.";
+
+        return valid;
+
+    }
+
+    document.getElementById("editClinicContactButton")
+        .addEventListener("click", () => {
+
+            const currentPhone = document
+                .getElementById("clinicPhoneDisplay")
+                .textContent.trim();
+
+            phone.value = currentPhone === "—"
+                ? ""
+                : currentPhone;
+
+            phone.setCustomValidity("");
+            error.textContent = "";
+
+            modal.showModal();
+
+        });
+
+    phone.addEventListener("input", validateClinicPhone);
+
+    document.getElementById("cancelClinicContactButton")
+        .addEventListener("click", () => {
+
+            modal.close();
+
+        });
+
+    clinicContactForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        if (validateClinicPhone()) {
+
+            error.textContent =
+                "Backend integration is pending.";
+
+        }
+
+    });
+
+}

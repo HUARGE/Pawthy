@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pawthy | Clinical Records</title>
-    <link rel="stylesheet" href="css/vet.css">
+    <link rel="stylesheet" href="css/vet.css?v=2">
     <script src="js/vet.js" defer></script>
 </head>
 
@@ -23,9 +23,10 @@
             <a href="vet-pets.html">Pet Profiles</a>
             <a href="vet-observations.html">Health Observations</a>
             <a href="vet-clinical.html" class="active">Clinical Records</a>
-            <button disabled>Vaccinations</button>
-            <button disabled>Clinic Availability</button>
-            <button disabled>Appointments</button>
+            <a href="vet-vaccinations.html">Vaccinations</a>
+            <a href="vet-reminders.html">Vaccination Reminders</a>
+            <a href="vet-availability.html">Clinic Availability</a>
+            <a href="vet-appointments.html">Appointments</a>
         </nav>
 
         <button id="signOutButton" class="logout-button">
@@ -84,6 +85,8 @@
             </div>
 
         </section>
+
+        <!-- CREATE CLINICAL RECORD -->
 
         <dialog id="createClinicalModal" class="owner-modal pet-modal">
 
@@ -171,6 +174,8 @@
 
         </dialog>
 
+        <!-- CLINICAL RECORD DETAILS -->
+
         <dialog id="clinicalDetailsModal" class="owner-modal">
 
             <h2>Clinical Record Details</h2>
@@ -203,9 +208,141 @@
 
             </div>
 
-            <button type="button" id="closeClinicalDetails">
-                Close
-            </button>
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    id="editClinicalButton"
+                    disabled
+                >
+                    Edit Record
+                </button>
+
+                <button type="button" id="closeClinicalDetails">
+                    Close
+                </button>
+
+            </div>
+
+        </dialog>
+
+        <!-- EDIT CLINICAL RECORD -->
+
+        <dialog id="editClinicalModal" class="owner-modal pet-modal">
+
+            <h2>Edit Clinical Record</h2>
+
+            <p>Update the medical information of an existing clinical record.</p>
+
+            <form id="editClinicalForm">
+
+                <label for="editClinicalRecordId">
+                    Record ID
+                </label>
+
+                <input
+                    type="text"
+                    id="editClinicalRecordId"
+                    readonly
+                >
+
+                <label for="editClinicalPet">
+                    Pet
+                </label>
+
+                <input
+                    type="text"
+                    id="editClinicalPet"
+                    readonly
+                >
+
+                <label for="editVisitDate">
+                    Visit Date *
+                </label>
+
+                <input
+                    type="date"
+                    id="editVisitDate"
+                    required
+                >
+
+                <label for="editVisitType">
+                    Visit Type *
+                </label>
+
+                <select id="editVisitType" required>
+
+                    <option value="">Select visit type</option>
+                    <option value="routine_checkup">Routine Check-up</option>
+                    <option value="illness">Illness</option>
+                    <option value="emergency">Emergency</option>
+                    <option value="follow_up">Follow-up</option>
+                    <option value="other">Other</option>
+
+                </select>
+
+                <label for="editClinicalDiagnosis">
+                    Diagnosis (Optional)
+                </label>
+
+                <textarea
+                    id="editClinicalDiagnosis"
+                    rows="3"
+                    placeholder="Update diagnosis..."
+                ></textarea>
+
+                <label for="editClinicalTreatment">
+                    Treatment (Optional)
+                </label>
+
+                <textarea
+                    id="editClinicalTreatment"
+                    rows="3"
+                    placeholder="Update treatment details..."
+                ></textarea>
+
+                <label for="editClinicalMedication">
+                    Medication (Optional)
+                </label>
+
+                <textarea
+                    id="editClinicalMedication"
+                    rows="3"
+                    placeholder="Update medication information..."
+                ></textarea>
+
+                <label for="editClinicalNotes">
+                    Additional Notes (Optional)
+                </label>
+
+                <textarea
+                    id="editClinicalNotes"
+                    rows="4"
+                    placeholder="Update clinical notes..."
+                ></textarea>
+
+                <p id="editClinicalError" role="alert"></p>
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        id="cancelEditClinicalButton"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        id="saveEditClinicalButton"
+                        disabled
+                    >
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
 
         </dialog>
 

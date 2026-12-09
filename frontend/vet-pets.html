@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pawthy | Pet Profiles</title>
-    <link rel="stylesheet" href="css/vet.css">
+    <link rel="stylesheet" href="css/vet.css?v=2">
     <script src="js/vet.js" defer></script>
 </head>
 
@@ -21,11 +22,12 @@
             <a href="vet-dashboard.html">Dashboard</a>
             <a href="vet-owners.html">Pet Owners</a>
             <a href="vet-pets.html" class="active">Pet Profiles</a>
-            <button disabled>Health Observations</button>
-            <button disabled>Clinical Records</button>
-            <button disabled>Vaccinations</button>
-            <button disabled>Clinic Availability</button>
-            <button disabled>Appointments</button>
+            <a href="vet-observations.html">Health Observations</a>
+            <a href="vet-clinical.html">Clinical Records</a>
+            <a href="vet-vaccinations.html">Vaccinations</a>
+            <a href="vet-reminders.html">Vaccination Reminders</a>
+            <a href="vet-availability.html">Clinic Availability</a>
+            <a href="vet-appointments.html">Appointments</a>
         </nav>
 
         <button id="signOutButton" class="logout-button">
@@ -81,6 +83,8 @@
             </div>
 
         </section>
+
+        <!-- REGISTER PET -->
 
         <dialog id="createPetModal" class="owner-modal pet-modal">
 
@@ -146,7 +150,6 @@
                     <label for="microchipNumber">
                         Microchip Number *
                     </label>
-
                     <input type="text" id="microchipNumber">
                 </div>
 
@@ -160,6 +163,151 @@
                     <button type="submit" id="savePetButton" disabled>
                         Register Pet
                     </button>
+                </div>
+
+            </form>
+
+        </dialog>
+
+        <!-- EDIT PET PROFILE -->
+
+        <dialog id="editPetModal" class="owner-modal pet-modal">
+
+            <h2>Edit Pet Profile</h2>
+            <p>Update the registered patient's information.</p>
+
+            <form id="editPetForm">
+
+                <input type="hidden" id="editPetId">
+
+                <label for="editPetOwner">Pet Owner</label>
+                <input type="text" id="editPetOwner" readonly>
+
+                <label for="editPetName">Pet Name *</label>
+                <input type="text" id="editPetName" required>
+
+                <label for="editPetSpecies">Species *</label>
+                <select id="editPetSpecies" required>
+                    <option value="">Select species</option>
+                    <option value="cat">Cat</option>
+                    <option value="dog">Dog</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <div id="editOtherSpeciesGroup" hidden>
+                    <label for="editOtherSpecies">
+                        Specify Species *
+                    </label>
+                    <input type="text" id="editOtherSpecies">
+                </div>
+
+                <label for="editPetBreed">Breed (Optional)</label>
+                <input type="text" id="editPetBreed">
+
+                <label for="editPetSex">Sex *</label>
+                <select id="editPetSex" required>
+                    <option value="">Select sex</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+
+                <label for="editPetLifeStage">Life Stage *</label>
+                <select id="editPetLifeStage" required>
+                    <option value="">Select species first</option>
+                </select>
+
+                <label for="editPetBirthDate">Birth Date *</label>
+                <input type="date" id="editPetBirthDate" required>
+
+                <label for="editBirthDateType">Birth Date Type *</label>
+                <select id="editBirthDateType" required>
+                    <option value="">Select date type</option>
+                    <option value="exact">Exact</option>
+                    <option value="estimated">Estimated</option>
+                </select>
+
+                <label for="editMicrochipStatus">Microchipped? *</label>
+                <select id="editMicrochipStatus" required>
+                    <option value="">Select status</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+
+                <div id="editMicrochipNumberGroup" hidden>
+                    <label for="editMicrochipNumber">
+                        Microchip Number *
+                    </label>
+                    <input type="text" id="editMicrochipNumber">
+                </div>
+
+                <p id="editPetError" role="alert"></p>
+
+                <div class="modal-actions">
+
+                    <button type="button" id="cancelEditPetButton">
+                        Cancel
+                    </button>
+
+                    <button type="submit" id="updatePetButton" disabled>
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+        <!-- CLINICAL PROFILE PHOTO -->
+
+        <dialog id="petPhotoModal" class="owner-modal pet-modal">
+
+            <h2>Clinical Profile Photo</h2>
+            <p>Select a clinical profile photo for this patient.</p>
+
+            <form id="petPhotoForm">
+
+                <input type="hidden" id="photoPetId">
+
+                <div class="pet-photo-preview">
+
+                    <span id="petPhotoPlaceholder">
+                        🐾
+                    </span>
+
+                    <img
+                        id="petPhotoPreview"
+                        alt="Selected pet photo preview"
+                        hidden
+                    >
+
+                </div>
+
+                <label for="petPhotoInput">Select Photo</label>
+
+                <input
+                    type="file"
+                    id="petPhotoInput"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                >
+
+                <p class="photo-help">
+                    Supported formats: JPG, PNG and WebP.
+                </p>
+
+                <p id="petPhotoError" role="alert"></p>
+
+                <div class="modal-actions">
+
+                    <button type="button" id="cancelPetPhotoButton">
+                        Cancel
+                    </button>
+
+                    <button type="submit" id="savePetPhotoButton" disabled>
+                        Upload Photo
+                    </button>
+
                 </div>
 
             </form>
