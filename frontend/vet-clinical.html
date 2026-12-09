@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawthy | Clinical Records</title>
+    <link rel="stylesheet" href="css/vet.css">
+    <script src="js/vet.js" defer></script>
+</head>
+
+<body class="vet-page">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="logo">🐾</span>
+            <h1>Pawthy</h1>
+            <p>Veterinary Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="vet-dashboard.html">Dashboard</a>
+            <a href="vet-owners.html">Pet Owners</a>
+            <a href="vet-pets.html">Pet Profiles</a>
+            <a href="vet-observations.html">Health Observations</a>
+            <a href="vet-clinical.html" class="active">Clinical Records</a>
+            <button disabled>Vaccinations</button>
+            <button disabled>Clinic Availability</button>
+            <button disabled>Appointments</button>
+        </nav>
+
+        <button id="signOutButton" class="logout-button">
+            Sign Out
+        </button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Clinical Records</h1>
+                <p>Manage official veterinary medical records.</p>
+            </div>
+        </header>
+
+        <section class="owners-panel">
+
+            <div class="owners-toolbar">
+
+                <input
+                    type="search"
+                    id="clinicalSearch"
+                    placeholder="Search clinical records..."
+                    aria-label="Search clinical records"
+                    disabled
+                >
+
+                <button id="createClinicalButton">
+                    + Add Clinical Record
+                </button>
+
+            </div>
+
+            <p id="clinicalMessage" role="status">
+                Clinical record service is not connected yet.
+            </p>
+
+            <div class="table-wrapper">
+                <table class="owners-table">
+
+                    <thead>
+                        <tr>
+                            <th>Record ID</th>
+                            <th>Pet Name</th>
+                            <th>Visit Date</th>
+                            <th>Visit Type</th>
+                            <th>Diagnosis</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="clinicalTableBody"></tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <dialog id="createClinicalModal" class="owner-modal pet-modal">
+
+            <h2>Add Clinical Record</h2>
+
+            <p>Create an official medical record for a registered pet.</p>
+
+            <form id="createClinicalForm">
+
+                <label for="clinicalPet">Pet *</label>
+
+                <select id="clinicalPet" required disabled>
+                    <option value="">Select a pet</option>
+                </select>
+
+                <label for="visitDate">Visit Date *</label>
+                <input type="date" id="visitDate" required>
+
+                <label for="visitType">Visit Type *</label>
+
+                <select id="visitType" required>
+                    <option value="">Select visit type</option>
+                    <option value="routine_checkup">Routine Check-up</option>
+                    <option value="illness">Illness</option>
+                    <option value="emergency">Emergency</option>
+                    <option value="follow_up">Follow-up</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <label for="clinicalDiagnosis">
+                    Diagnosis (Optional)
+                </label>
+
+                <textarea
+                    id="clinicalDiagnosis"
+                    rows="3"
+                    placeholder="Enter diagnosis..."
+                ></textarea>
+
+                <label for="clinicalTreatment">
+                    Treatment (Optional)
+                </label>
+
+                <textarea
+                    id="clinicalTreatment"
+                    rows="3"
+                    placeholder="Enter treatment details..."
+                ></textarea>
+
+                <label for="clinicalMedication">
+                    Medication (Optional)
+                </label>
+
+                <textarea
+                    id="clinicalMedication"
+                    rows="3"
+                    placeholder="Enter medication information..."
+                ></textarea>
+
+                <label for="clinicalNotes">
+                    Additional Notes (Optional)
+                </label>
+
+                <textarea
+                    id="clinicalNotes"
+                    rows="4"
+                    placeholder="Enter additional clinical notes..."
+                ></textarea>
+
+                <p id="createClinicalError" role="alert"></p>
+
+                <div class="modal-actions">
+
+                    <button type="button" id="cancelClinicalButton">
+                        Cancel
+                    </button>
+
+                    <button type="submit" id="saveClinicalButton" disabled>
+                        Save Clinical Record
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+        <dialog id="clinicalDetailsModal" class="owner-modal">
+
+            <h2>Clinical Record Details</h2>
+
+            <div class="observation-details">
+
+                <label>Record ID</label>
+                <p id="clinicalDetailId">—</p>
+
+                <label>Pet Name</label>
+                <p id="clinicalDetailPet">—</p>
+
+                <label>Visit Date</label>
+                <p id="clinicalDetailDate">—</p>
+
+                <label>Visit Type</label>
+                <p id="clinicalDetailType">—</p>
+
+                <label>Diagnosis</label>
+                <p id="clinicalDetailDiagnosis">—</p>
+
+                <label>Treatment</label>
+                <p id="clinicalDetailTreatment">—</p>
+
+                <label>Medication</label>
+                <p id="clinicalDetailMedication">—</p>
+
+                <label>Additional Notes</label>
+                <p id="clinicalDetailNotes">—</p>
+
+            </div>
+
+            <button type="button" id="closeClinicalDetails">
+                Close
+            </button>
+
+        </dialog>
+
+        <footer>
+            Pawthy — Veterinary Management System
+        </footer>
+
+    </main>
+
+</body>
+</html>

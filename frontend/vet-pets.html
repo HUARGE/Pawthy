@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawthy | Pet Profiles</title>
+    <link rel="stylesheet" href="css/vet.css">
+    <script src="js/vet.js" defer></script>
+</head>
+
+<body class="vet-page">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="logo">🐾</span>
+            <h1>Pawthy</h1>
+            <p>Veterinary Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="vet-dashboard.html">Dashboard</a>
+            <a href="vet-owners.html">Pet Owners</a>
+            <a href="vet-pets.html" class="active">Pet Profiles</a>
+            <button disabled>Health Observations</button>
+            <button disabled>Clinical Records</button>
+            <button disabled>Vaccinations</button>
+            <button disabled>Clinic Availability</button>
+            <button disabled>Appointments</button>
+        </nav>
+
+        <button id="signOutButton" class="logout-button">
+            Sign Out
+        </button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Pet Profiles</h1>
+                <p>Register and manage patient profiles.</p>
+            </div>
+        </header>
+
+        <section class="owners-panel">
+
+            <div class="owners-toolbar">
+                <input
+                    type="search"
+                    id="petSearch"
+                    placeholder="Search pets..."
+                    aria-label="Search pets"
+                    disabled
+                >
+
+                <button id="createPetButton" type="button">
+                    + Register Pet
+                </button>
+            </div>
+
+            <p id="petsMessage" role="status">
+                Pet profile service is not connected yet.
+            </p>
+
+            <div class="table-wrapper">
+                <table class="owners-table">
+                    <thead>
+                        <tr>
+                            <th>Pet ID</th>
+                            <th>Pet Name</th>
+                            <th>Species</th>
+                            <th>Breed</th>
+                            <th>Sex</th>
+                            <th>Owner ID</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="petsTableBody"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <dialog id="createPetModal" class="owner-modal pet-modal">
+
+            <h2>Register New Pet</h2>
+            <p>Create a pet profile under an existing owner account.</p>
+
+            <form id="createPetForm">
+
+                <label for="petOwner">Pet Owner *</label>
+                <select id="petOwner" required>
+                    <option value="">Select pet owner</option>
+                </select>
+
+                <label for="petName">Pet Name *</label>
+                <input type="text" id="petName" required>
+
+                <label for="petSpecies">Species *</label>
+                <select id="petSpecies" required>
+                    <option value="">Select species</option>
+                    <option value="cat">Cat</option>
+                    <option value="dog">Dog</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <div id="otherSpeciesGroup" hidden>
+                    <label for="otherSpecies">Specify Species *</label>
+                    <input type="text" id="otherSpecies">
+                </div>
+
+                <label for="petBreed">Breed (Optional)</label>
+                <input type="text" id="petBreed">
+
+                <label for="petSex">Sex *</label>
+                <select id="petSex" required>
+                    <option value="">Select sex</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+
+                <label for="petLifeStage">Life Stage *</label>
+                <select id="petLifeStage" required>
+                    <option value="">Select species first</option>
+                </select>
+
+                <label for="petBirthDate">Birth Date *</label>
+                <input type="date" id="petBirthDate" required>
+
+                <label for="birthDateType">Birth Date Type *</label>
+                <select id="birthDateType" required>
+                    <option value="">Select date type</option>
+                    <option value="exact">Exact</option>
+                    <option value="estimated">Estimated</option>
+                </select>
+
+                <label for="microchipStatus">Microchipped? *</label>
+                <select id="microchipStatus" required>
+                    <option value="">Select status</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+
+                <div id="microchipNumberGroup" hidden>
+                    <label for="microchipNumber">
+                        Microchip Number *
+                    </label>
+
+                    <input type="text" id="microchipNumber">
+                </div>
+
+                <p id="createPetError" role="alert"></p>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelPetButton">
+                        Cancel
+                    </button>
+
+                    <button type="submit" id="savePetButton" disabled>
+                        Register Pet
+                    </button>
+                </div>
+
+            </form>
+
+        </dialog>
+
+        <footer>
+            Pawthy — Veterinary Management System
+        </footer>
+
+    </main>
+
+</body>
+</html>

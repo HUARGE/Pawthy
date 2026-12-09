@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawthy | Pet Owners</title>
+    <link rel="stylesheet" href="css/vet.css">
+    <script src="js/vet.js" defer></script>
+</head>
+
+<body class="vet-page">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="logo">🐾</span>
+            <h1>Pawthy</h1>
+            <p>Veterinary Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="vet-dashboard.html">Dashboard</a>
+            <a href="vet-owners.html" class="active">Pet Owners</a>
+            <button disabled>Pet Profiles</button>
+            <button disabled>Health Observations</button>
+            <button disabled>Clinical Records</button>
+            <button disabled>Vaccinations</button>
+            <button disabled>Clinic Availability</button>
+            <button disabled>Appointments</button>
+        </nav>
+
+        <button id="signOutButton" class="logout-button" disabled>
+            Sign Out
+        </button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Pet Owners</h1>
+                <p>Manage registered pet owner accounts.</p>
+            </div>
+        </header>
+
+        <section class="owners-panel">
+
+            <div class="owners-toolbar">
+                <input
+                    type="search"
+                    id="ownerSearch"
+                    placeholder="Search pet owners..."
+                    aria-label="Search pet owners"
+                >
+
+                <button id="createOwnerButton" disabled>
+                    + Create Pet Owner
+                </button>
+            </div>
+
+            <p id="ownersMessage" role="status">
+                Owner list is not connected yet.
+            </p>
+
+            <div class="table-wrapper">
+                <table class="owners-table">
+                    <thead>
+                        <tr>
+                            <th>Owner ID</th>
+                            <th>Full Name</th>
+                            <th>Phone Number</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ownersTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <button id="loadMoreOwners" hidden>
+                Load More
+            </button>
+
+        </section>
+
+        <dialog id="createOwnerModal" class="owner-modal">
+
+            <h2>Create Pet Owner</h2>
+            <p>Create a new account for a pet owner.</p>
+
+            <form id="createOwnerForm">
+
+                <label for="ownerFullName">Full Name</label>
+                <input
+                    type="text"
+                    id="ownerFullName"
+                    maxlength="150"
+                    required
+                >
+
+                <label for="ownerPhone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="ownerPhone"
+                    required
+                >
+
+                <label for="ownerEmail">Email (Optional)</label>
+                <input
+                    type="email"
+                    id="ownerEmail"
+                    maxlength="254"
+                >
+
+                <p id="createOwnerError" role="alert"></p>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelOwnerButton">
+                        Cancel
+                    </button>
+
+                    <button type="submit" id="saveOwnerButton">
+                        Create Account
+                    </button>
+                </div>
+
+            </form>
+
+        </dialog>
+
+        <dialog id="temporaryPasswordModal" class="owner-modal">
+
+            <h2>Temporary Password</h2>
+
+            <p>
+                Share these credentials securely with the pet owner.
+                The password is displayed only once.
+            </p>
+
+            <label>Owner ID</label>
+            <p id="generatedOwnerId"></p>
+
+            <label>Temporary Password</label>
+            <p id="generatedPassword"></p>
+
+            <button id="closePasswordModal">
+                Done
+            </button>
+
+        </dialog>
+
+        <footer>
+            Pawthy — Veterinary Management System
+        </footer>
+
+    </main>
+
+</body>
+</html>
