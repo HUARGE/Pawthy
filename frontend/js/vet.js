@@ -70,7 +70,7 @@ if (document.body.classList.contains("vet-page")) {
     const role = sessionStorage.getItem("pawthy_role");
 
     if (!token || role !== "VETERINARIAN") {
-        window.location.replace("vet-login.html");
+        window.location.replace("login.html");
     }
 }
 /* VETERINARIAN NAVIGATION */
@@ -117,7 +117,7 @@ if (document.body.classList.contains("vet-page")) {
             } finally {
                 sessionStorage.removeItem("pawthy_token");
                 sessionStorage.removeItem("pawthy_role");
-                window.location.replace("vet-login.html");
+                window.location.replace("login.html");
             }
         };
     }
@@ -140,7 +140,7 @@ async function apiRequest(path, options = {}) {
     if (response.status === 401) {
         sessionStorage.removeItem("pawthy_token");
         sessionStorage.removeItem("pawthy_role");
-        window.location.replace("vet-login.html");
+        window.location.replace("login.html");
         throw new Error("Session expired.");
     }
 
@@ -1621,3 +1621,6 @@ if (clinicContactForm) {
     });
 
 }
+// Shared Pawthy theme
+const savedTheme = localStorage.getItem("pawthy_theme") || "light";
+document.documentElement.setAttribute("data-theme", savedTheme);

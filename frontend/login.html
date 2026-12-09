@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pawthy &mdash; Sign In</title>
+  <link rel="icon" type="image/png" href="assets/pawthy-logo.png" />
+  <link rel="stylesheet" href="css/owner.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand-link"><img src="assets/pawthy-logo.png" alt="Pawthy" class="pawthy-logo pawthy-logo-sm">Pawthy</a>
+    <div class="topbar-actions">
+      <button id="theme-toggle" type="button" class="btn btn-secondary">?? Dark</button>
+      <a href="index.html" class="btn btn-secondary">&larr; Back to Home</a>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="card auth-card">
+      <div style="text-align:center; margin-bottom:20px;">
+        <img src="assets/pawthy-logo.png" alt="Pawthy Logo" class="pawthy-logo pawthy-logo-lg" />
+        <h1 style="color:var(--primary); font-size:2rem; font-family:'Plus Jakarta Sans', sans-serif; font-weight:600; letter-spacing:0.01em; margin:0;">Pawthy</h1>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:4px;">Pet Health & Veterinary Care Portal</p>
+      </div>
+
+      <div id="login-alert" class="alert"></div>
+
+      <div id="login-section">
+        <div class="role-switch" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px;">
+          <button type="button" id="role-owner-btn" class="btn btn-secondary active">Pet Owner</button>
+          <button type="button" id="role-vet-btn" class="btn btn-secondary">Veterinarian</button>
+        </div>
+
+        <form id="login-form">
+          <div id="owner-id-group" class="form-group">
+            <label for="owner_id">Owner ID</label>
+            <input type="text" id="owner_id" class="form-control" placeholder="e.g. OWN-129899" required />
+          </div>
+
+          <div id="vet-email-group" class="form-group hidden">
+            <label for="vet_email">Veterinarian Email</label>
+            <input type="email" id="vet_email" class="form-control" placeholder="vet@pawthy.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" class="form-control" placeholder="????????" required />
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%;">
+            Sign In
+          </button>
+        </form>
+      </div>
+
+      <div id="change-password-section" class="hidden">
+        <h2 style="color:var(--primary); font-size:1.3rem; margin-bottom:8px;">Change Temporary Password</h2>
+        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:16px;">
+          For security, please set a new personal password before accessing your dashboard.
+        </p>
+
+        <form id="change-password-form">
+          <div class="form-group">
+            <label for="current_password">Current Temporary Password</label>
+            <input type="password" id="current_password" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="new_password">New Password (min. 8 characters)</label>
+            <input type="password" id="new_password" class="form-control" minlength="8" required />
+          </div>
+          <div class="form-group">
+            <label for="new_password_confirmation">Confirm New Password</label>
+            <input type="password" id="new_password_confirmation" class="form-control" minlength="8" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            Update Password & Sign In Again
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { loginOwner, loginVeterinarian, changePassword, initTheme } from "./js/auth.js";
+
+    initTheme("theme-toggle");
+
+    const alertBox = document.getElementById("login-alert");
+    const loginSection = document.getElementById("login-section");
+    const changePwdSection = document.getElementById("change-password-section");
+    let selectedRole = "PET_OWNER";
+
+    function showAlert(msg, type = "error") {
+      alertBox.textContent = msg;
+      alertBox.className = `alert alert-${type} show`;
+    }
+
+    if (new URLSearchParams(window.location.search).get("forcePasswordChange") === "1") {
+      loginSection.classList.add("hidden");
+      changePwdSection.classList.remove("hidden");
+      showAlert("You must change your temporary password before continuing.", "error");
+    }
+
+    document.getElementById("role-owner-btn").addEventListener("click", () => {
+      selectedRole = "PET_OWNER";
+      document.getElementById("role-owner-btn").classList.add("active");
+      document.getElementById("role-vet-btn").classList.remove("active");
+      document.getElementById("owner-id-group").classList.remove("hidden");
+      document.getElementById("vet-email-group").classList.add("hidden");
+      document.getElementById("owner_id").required = true;
+      document.getElementById("vet_email").required = false;
+    });
+
+    document.getElementById("role-vet-btn").addEventListener("click", () => {
+      selectedRole = "VETERINARIAN";
+      document.getElementById("role-vet-btn").classList.add("active");
+      document.getElementById("role-owner-btn").classList.remove("active");
+      document.getElementById("vet-email-group").classList.remove("hidden");
+      document.getElementById("owner-id-group").classList.add("hidden");
+      document.getElementById("vet_email").required = true;
+      document.getElementById("owner_id").required = false;
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.className = "alert";
+      const password = document.getElementById("password").value;
+
+      try {
+        const res =
+          selectedRole === "PET_OWNER"
+            ? await loginOwner(document.getElementById("owner_id").value, password)
+            : await loginVeterinarian(document.getElementById("vet_email").value, password);
+
+        if (res.must_change_password) {
+          document.getElementById("current_password").value = password;
+          loginSection.classList.add("hidden");
+          changePwdSection.classList.remove("hidden");
+          showAlert("First login detected. Please set your new password.", "error");
+          return;
+        }
+
+        window.location.href =
+          res.role === "VETERINARIAN" ? "vet-dashboard.html" : "owner-dashboard.html";
+      } catch (err) {
+        showAlert(err?.detail || "Invalid credentials. Please try again.");
+      }
+    });
+
+    document.getElementById("change-password-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cur = document.getElementById("current_password").value;
+      const nw = document.getElementById("new_password").value;
+      const conf = document.getElementById("new_password_confirmation").value;
+
+      if (nw !== conf) {
+        showAlert("New passwords do not match.");
+        return;
+      }
+
+      try {
+        await changePassword(cur, nw, conf);
+        changePwdSection.classList.add("hidden");
+        loginSection.classList.remove("hidden");
+        document.getElementById("password").value = "";
+        showAlert("Password updated! Please sign in with your new password.", "success");
+      } catch (err) {
+        showAlert(err?.detail || "Could not update password.");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pawthy — Pet Owner Dashboard</title>
+  <link rel="stylesheet" href="css/owner.css" />
+  <link rel="icon" type="image/png" href="assets/pawthy-logo.png" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand-link"><img src="assets/pawthy-logo.png" alt="Pawthy" class="pawthy-logo pawthy-logo-sm">Pawthy <span style="font-size:0.85rem; font-weight:500; color:var(--muted);">| Owner Portal</span></a>
+    <div class="topbar-actions">
+      <span id="owner-name-label" style="font-size:0.9rem; font-weight:700;"></span>
+      <button id="theme-toggle" type="button" class="btn btn-secondary">🌙 Dark</button>
+      <button id="logout-btn" type="button" class="btn btn-danger">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="dash-alert" class="alert"></div>
+
+    <section class="pet-selector-bar">
+      <div id="pet-pills" class="pet-pills">
+        <span style="color:var(--muted);">Loading your pets...</span>
+      </div>
+      <label style="display:flex; align-items:center; gap:6px; font-size:0.88rem; cursor:pointer;">
+        <input type="checkbox" id="include-archived-toggle" />
+        Show Archived Pets
+      </label>
+    </section>
+
+    <nav class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="tab-profile">Pet Profile & Photos</button>
+      <button type="button" class="tab-btn" data-tab="tab-journal">Daily Health Log</button>
+      <button type="button" class="tab-btn" data-tab="tab-medical">Medical Records</button>
+      <button type="button" class="tab-btn" data-tab="tab-vaccines">Vaccinations & Reminders</button>
+      <button type="button" class="tab-btn" data-tab="tab-appointments">My Appointments</button>
+    </nav>
+
+    <!-- SEKME 1: PET PROFİLİ -->
+    <section id="tab-profile" class="tab-panel">
+      <div id="no-pet-msg" class="card hidden">
+        <div class="empty-state-box">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>
+          <p>No pets found yet. Your veterinarian registers your pets to your account.</p>
+        </div>
+      </div>
+
+      <div id="pet-profile-content" class="two-col-grid hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div id="pet-avatar-lg" class="pet-avatar-lg"></div>
+              <div>
+                <h3 id="pet-title-name" style="color:var(--primary); margin:0;">Pet Details</h3>
+                <span id="pet-subtitle-breed" style="font-size:0.82rem; color:var(--muted);"></span>
+              </div>
+            </div>
+            <span id="pet-status-badge" class="badge badge-success">ACTIVE</span>
+          </div>
+
+          <div class="info-row"><span class="info-label">Species</span><span id="pet-species">—</span></div>
+          <div class="info-row"><span class="info-label">Breed</span><span id="pet-breed">—</span></div>
+          <div class="info-row"><span class="info-label">Sex</span><span id="pet-sex">—</span></div>
+          <div class="info-row"><span class="info-label">Birth Date / Age</span><span id="pet-birth">—</span></div>
+          <div class="info-row"><span class="info-label">Life Stage</span><span id="pet-lifestage">—</span></div>
+          <div class="info-row"><span class="info-label">Microchip</span><span id="pet-microchip">—</span></div>
+
+          <div style="margin-top:16px;">
+            <button type="button" id="toggle-archive-btn" class="btn btn-secondary" style="width:100%;">
+              Archive Pet
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div class="card">
+            <h3 style="color:var(--primary); margin-bottom:10px;">Personal Notes & Care Preferences</h3>
+            <form id="personal-details-form">
+              <div class="form-group">
+                <label for="personal_notes">Your Private Notes (Diet, habits, routines)</label>
+                <textarea id="personal_notes" class="form-control" rows="3" placeholder="e.g. Eats twice a day..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Notes</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="color:var(--primary); margin-bottom:10px;">Personal Photo Gallery</h3>
+            <form id="photo-upload-form" style="display:flex; gap:10px; align-items:center;">
+              <input type="file" id="pet-photo-input" accept="image/*" class="form-control" required />
+              <button type="submit" class="btn btn-primary">Upload</button>
+            </form>
+            <div id="pet-photos-grid" class="photo-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: GÜNLÜK SAĞLIK GÜNLÜĞÜ -->
+    <section id="tab-journal" class="tab-panel hidden">
+      <div class="two-col-grid">
+        <div class="card">
+          <h3 style="color:var(--primary); margin-bottom:12px;">Log Daily Health Observation</h3>
+          <form id="observation-form">
+            <div class="form-group">
+              <label for="observed_at">Date & Time</label>
+              <input type="datetime-local" id="observed_at" class="form-control" required />
+            </div>
+
+            <div class="form-group" style="background:var(--mint); padding:10px 12px; border-radius:10px;">
+              <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:var(--primary);">
+                <input type="checkbox" id="normal_no_concerns" />
+                Normal / No Concerns Today
+              </label>
+            </div>
+
+            <div id="symptoms-container">
+              <p style="font-size:0.85rem; color:var(--muted);">Loading symptom catalog...</p>
+            </div>
+
+            <div class="form-group" style="margin-top:12px;">
+              <label for="obs_notes">Additional Owner Notes</label>
+              <textarea id="obs_notes" class="form-control" rows="2" placeholder="Optional context..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Entry</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="color:var(--primary); margin-bottom:12px;">Observation History</h3>
+          <div id="observations-list">
+            <p style="color:var(--muted);">Select a pet to view observations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: TIBBİ KAYITLAR -->
+    <section id="tab-medical" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="color:var(--primary); margin-bottom:4px;">Clinical Medical Records (Read-Only)</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">
+          Recorded by your veterinarian during clinic visits.
+        </p>
+        <div id="medical-records-list"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 4: AŞILAR & HATIRLATICILAR -->
+    <section id="tab-vaccines" class="tab-panel hidden">
+      <div class="two-col-grid">
+        <div class="card">
+          <h3 style="color:var(--primary); margin-bottom:12px;">Upcoming & Overdue Reminders</h3>
+          <div id="vaccine-reminders-list"></div>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--primary); margin-bottom:12px;">Vaccination History</h3>
+          <div id="vaccine-history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 5: RANDEVULARIM -->
+    <section id="tab-appointments" class="tab-panel hidden">
+      <div class="card">
+        <h3 style="color:var(--primary); margin-bottom:4px;">My Clinic Appointments</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">
+          To book or reschedule an appointment, please call the clinic directly.
+        </p>
+        <div id="appointments-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/owner.js"></script>
+</body>
+</html>
