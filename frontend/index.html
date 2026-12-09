@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pawthy — Pet Health & Clinic Portal</title>
+  <link rel="stylesheet" href="css/owner.css" />
+  <link rel="icon" type="image/png" href="assets/pawthy-logo.png" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand-link"><img src="assets/pawthy-logo.png" alt="Pawthy" class="pawthy-logo pawthy-logo-sm">Pawthy</a>
+    <div class="topbar-actions">
+      <button id="theme-toggle" type="button" class="btn btn-secondary">🌙 Dark</button>
+      <a href="vet-login.html" class="btn btn-secondary">Vet Portal</a>
+      <a href="login.html" class="btn btn-primary">Owner Sign In</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="public-alert" class="alert"></div>
+
+    <section class="hero-grid">
+      <div class="card hero-card">
+        <span class="badge badge-success">Veterinary & Pet Care Portal</span>
+        <h1>Track Your Pet's Health, Vaccinations & Daily Wellness</h1>
+        <p>
+          Access your pet's clinical records, monitor upcoming vaccination reminders,
+          and log daily health observations in collaboration with your veterinarian.
+        </p>
+        <a href="login.html" class="btn btn-primary">Sign In to Pet Owner Portal</a>
+      </div>
+
+      <div class="card contact-card">
+        <div>
+          <h3 style="color: var(--primary); margin-bottom: 8px;">Clinic Contact & Appointments</h3>
+          <p id="clinic-message">Loading clinic contact details...</p>
+        </div>
+        <div class="phone-box">📞 <span id="clinic-phone">—</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="calendar-header">
+        <div>
+          <h2 style="color: var(--primary);">Clinic Availability Calendar</h2>
+          <p style="font-size: 0.88rem; color: var(--muted);">
+            Read-only weekly schedule. Call the clinic during open hours to book an appointment.
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button type="button" id="prev-week-btn" class="btn btn-secondary">← Previous</button>
+          <span id="week-range-label" style="font-weight: 700; font-size: 0.9rem;"></span>
+          <button type="button" id="next-week-btn" class="btn btn-secondary">Next →</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+        <span class="badge badge-success">AVAILABLE — Open for Phone Booking</span>
+        <span class="badge badge-danger">BUSY — Booked / Unavailable</span>
+        <span class="badge badge-warning">CLOSED — Outside Clinic Hours</span>
+      </div>
+
+      <div id="availability-grid" class="slot-list">
+        <p style="color: var(--muted);">Loading availability intervals...</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/public.js"></script>
+</body>
+</html>
