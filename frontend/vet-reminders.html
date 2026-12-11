@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawthy | Vaccination Reminders</title>
+    <link rel="stylesheet" href="css/vet.css">
+    <script src="js/vet.js" defer></script>
+</head>
+
+<body class="vet-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>🐾 Pawthy</h2>
+            <p>Veterinary Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="vet-dashboard.html">Dashboard</a>
+            <a href="vet-owners.html">Pet Owners</a>
+            <a href="vet-pets.html">Pet Profiles</a>
+            <a href="vet-observations.html">Health Observations</a>
+            <a href="vet-clinical.html">Clinical Records</a>
+            <a href="vet-vaccinations.html">Vaccinations</a>
+            <a href="vet-reminders.html" class="active">
+                Vaccination Reminders
+            </a>
+            <a href="vet-availability.html">Clinic Availability</a>
+            <a href="vet-appointments.html">Appointments</a>
+
+            <button id="signOutButton" class="logout-button">
+                Sign Out
+            </button>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Vaccination Reminders</h1>
+                <p>Monitor upcoming, due and overdue vaccinations.</p>
+            </div>
+        </header>
+
+        <section class="reminder-summary">
+
+            <div class="reminder-card upcoming">
+                <span>Upcoming</span>
+                <h2 id="upcomingCount">—</h2>
+                <p>Due within 7 days</p>
+            </div>
+
+            <div class="reminder-card due-today">
+                <span>Due Today</span>
+                <h2 id="dueTodayCount">—</h2>
+                <p>Scheduled for today</p>
+            </div>
+
+            <div class="reminder-card overdue">
+                <span>Overdue</span>
+                <h2 id="overdueCount">—</h2>
+                <p>Past the due date</p>
+            </div>
+
+            <div class="reminder-card completed">
+                <span>Completed</span>
+                <h2 id="completedCount">—</h2>
+                <p>Completed reminders</p>
+            </div>
+
+        </section>
+
+        <section class="owners-panel">
+
+            <div class="owners-toolbar">
+                <h2>Vaccination Reminder List</h2>
+
+                <a href="vet-vaccinations.html" class="reminder-link">
+                    Manage Vaccinations
+                </a>
+            </div>
+
+            <div class="readonly-notice">
+                Reminders are generated from vaccination due dates.
+                Record a new vaccination linked to the previous
+                vaccination to complete its reminder.
+            </div>
+
+            <div class="reminder-filters">
+
+                <div class="filter-group">
+                    <label for="reminderSearch">Search</label>
+
+                    <input
+                        type="search"
+                        id="reminderSearch"
+                        placeholder="Search pet, owner or vaccine"
+                        disabled
+                    >
+                </div>
+
+                <div class="filter-group">
+                    <label for="reminderStatusFilter">Status</label>
+
+                    <select id="reminderStatusFilter" disabled>
+                        <option value="">All Reminders</option>
+                        <option value="UPCOMING">Upcoming</option>
+                        <option value="DUE_TODAY">Due Today</option>
+                        <option value="OVERDUE">Overdue</option>
+                        <option value="COMPLETED">Completed</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <p id="remindersMessage" role="status">
+                Vaccination reminders will be displayed
+                after backend integration.
+            </p>
+
+            <div class="table-wrapper">
+
+                <table class="owners-table">
+
+                    <thead>
+                        <tr>
+                            <th>Pet Name</th>
+                            <th>Owner Name</th>
+                            <th>Owner ID</th>
+                            <th>Vaccine</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="remindersTableBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <dialog id="reminderDetailsModal" class="owner-modal pet-modal">
+
+        <h2>Reminder Details</h2>
+
+        <div class="observation-details">
+
+            <label>Pet Name</label>
+            <p id="reminderDetailPet">—</p>
+
+            <label>Owner Name</label>
+            <p id="reminderDetailOwner">—</p>
+
+            <label>Owner ID</label>
+            <p id="reminderDetailOwnerId">—</p>
+
+            <label>Vaccine Name</label>
+            <p id="reminderDetailVaccine">—</p>
+
+            <label>Due Date</label>
+            <p id="reminderDetailDue">—</p>
+
+            <label>Status</label>
+            <p id="reminderDetailStatus">—</p>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button id="closeReminderDetails">
+                Close
+            </button>
+
+            <button id="recordReminderVaccination" disabled>
+                Record Vaccination
+            </button>
+
+        </div>
+
+    </dialog>
+
+</body>
+</html>

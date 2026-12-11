@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawthy | Clinic Availability</title>
+    <link rel="stylesheet" href="css/vet.css">
+    <script src="js/vet.js" defer></script>
+</head>
+
+<body class="vet-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>🐾 Pawthy</h2>
+            <p>Veterinary Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="vet-dashboard.html">Dashboard</a>
+            <a href="vet-owners.html">Pet Owners</a>
+            <a href="vet-pets.html">Pet Profiles</a>
+            <a href="vet-observations.html">Health Observations</a>
+            <a href="vet-clinical.html">Clinical Records</a>
+            <a href="vet-vaccinations.html">Vaccinations</a>
+            <a href="vet-availability.html" class="active">
+                Clinic Availability
+            </a>
+            <button disabled>Appointments</button>
+
+            <button id="signOutButton" class="logout-button">
+                Sign Out
+            </button>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Clinic Availability</h1>
+                <p>Manage available and unavailable clinic hours.</p>
+            </div>
+        </header>
+
+        <section class="owners-panel">
+
+            <div class="owners-toolbar">
+                <div>
+                    <h2>Availability Calendar</h2>
+                    <p id="calendarPeriod"></p>
+                </div>
+
+                <button id="createAvailabilityButton">
+                    + Add Time Block
+                </button>
+            </div>
+
+            <div class="calendar-toolbar">
+
+                <div class="calendar-navigation">
+                    <button id="previousPeriod">‹</button>
+                    <button id="todayButton">Today</button>
+                    <button id="nextPeriod">›</button>
+                </div>
+
+                <div class="calendar-view-buttons">
+                    <button id="dayViewButton">Day</button>
+                    <button id="weekViewButton">Week</button>
+                </div>
+
+            </div>
+
+            <div class="calendar-legend">
+                <span class="legend-item">
+                    <span class="legend-color available"></span>
+                    Available
+                </span>
+
+                <span class="legend-item">
+                    <span class="legend-color busy"></span>
+                    Busy / Unavailable
+                </span>
+            </div>
+
+            <p id="availabilityMessage" role="status">
+                Saved time blocks will be displayed after backend integration.
+            </p>
+
+            <div class="table-wrapper">
+                <div id="availabilityCalendar"></div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <dialog id="availabilityModal" class="owner-modal pet-modal">
+
+        <h2 id="availabilityModalTitle">Add Time Block</h2>
+
+        <form id="availabilityForm">
+
+            <label for="availabilityDate">Date *</label>
+            <input type="date" id="availabilityDate" required>
+
+            <label for="availabilityStart">Start Time *</label>
+            <input type="time" id="availabilityStart" required>
+
+            <label for="availabilityEnd">End Time *</label>
+            <input type="time" id="availabilityEnd" required>
+
+            <label for="availabilityStatus">Status *</label>
+
+            <select id="availabilityStatus" required>
+                <option value="">Select status</option>
+                <option value="available">Available</option>
+                <option value="busy">Busy / Unavailable</option>
+            </select>
+
+            <p id="availabilityError" role="alert"></p>
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancelAvailabilityButton">
+                    Cancel
+                </button>
+
+                <button type="submit" id="saveAvailabilityButton" disabled>
+                    Save Time Block
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+</body>
+</html>

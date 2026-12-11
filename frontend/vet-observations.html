@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawthy | Health Observations</title>
+    <link rel="stylesheet" href="css/vet.css">
+    <script src="js/vet.js" defer></script>
+</head>
+
+<body class="vet-page">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="logo">🐾</span>
+            <h1>Pawthy</h1>
+            <p>Veterinary Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="vet-dashboard.html">Dashboard</a>
+            <a href="vet-owners.html">Pet Owners</a>
+            <a href="vet-pets.html">Pet Profiles</a>
+            <a href="vet-observations.html" class="active">
+                Health Observations
+            </a>
+            <button disabled>Clinical Records</button>
+            <button disabled>Vaccinations</button>
+            <button disabled>Clinic Availability</button>
+            <button disabled>Appointments</button>
+        </nav>
+
+        <button id="signOutButton" class="logout-button">
+            Sign Out
+        </button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Health Observations</h1>
+                <p>Review health observations recorded by pet owners.</p>
+            </div>
+        </header>
+
+        <section class="owners-panel">
+
+            <div class="readonly-notice">
+                <strong>Read-only access</strong>
+                <p>
+                    Health observations are recorded by pet owners.
+                    Veterinarians can review these entries but cannot
+                    edit or delete them.
+                </p>
+            </div>
+
+            <div class="observation-filters">
+
+                <div class="filter-group">
+                    <label for="observationPet">Select Pet</label>
+
+                    <select id="observationPet" disabled>
+                        <option value="">Select a pet</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="observationFrom">From Date</label>
+                    <input type="date" id="observationFrom" disabled>
+                </div>
+
+                <div class="filter-group">
+                    <label for="observationTo">To Date</label>
+                    <input type="date" id="observationTo" disabled>
+                </div>
+
+                <button id="filterObservations" disabled>
+                    Apply Filters
+                </button>
+
+            </div>
+
+            <p id="observationsMessage" role="status">
+                Health observation service is not connected yet.
+            </p>
+
+            <div class="table-wrapper">
+                <table class="owners-table">
+
+                    <thead>
+                        <tr>
+                            <th>Observation Date</th>
+                            <th>Pet Name</th>
+                            <th>Owner ID</th>
+                            <th>Symptoms</th>
+                            <th>Notes</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="observationsTableBody"></tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <dialog id="observationDetailsModal" class="owner-modal">
+
+            <h2>Observation Details</h2>
+            <p>Owner-recorded health observation.</p>
+
+            <div class="observation-details">
+
+                <label>Pet Name</label>
+                <p id="detailPetName">—</p>
+
+                <label>Owner ID</label>
+                <p id="detailOwnerId">—</p>
+
+                <label>Observation Date and Time</label>
+                <p id="detailObservationDate">—</p>
+
+                <label>Recorded At</label>
+                <p id="detailCreatedAt">—</p>
+
+                <label>Symptoms</label>
+                <p id="detailSymptoms">—</p>
+
+                <label>Owner Notes</label>
+                <p id="detailNotes">—</p>
+
+            </div>
+
+            <button type="button" id="closeObservationDetails">
+                Close
+            </button>
+
+        </dialog>
+
+        <footer>
+            Pawthy — Veterinary Management System
+        </footer>
+
+    </main>
+
+</body>
+</html>

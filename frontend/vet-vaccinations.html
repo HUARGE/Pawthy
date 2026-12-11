@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawthy | Vaccination Records</title>
+    <link rel="stylesheet" href="css/vet.css">
+    <script src="js/vet.js" defer></script>
+</head>
+
+<body class="vet-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>🐾 Pawthy</h2>
+            <p>Veterinary Portal</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="vet-dashboard.html">Dashboard</a>
+            <a href="vet-owners.html">Pet Owners</a>
+            <a href="vet-pets.html">Pet Profiles</a>
+            <a href="vet-observations.html">Health Observations</a>
+            <a href="vet-clinical.html">Clinical Records</a>
+            <a href="vet-vaccinations.html" class="active">Vaccinations</a>
+            <button disabled>Clinic Availability</button>
+            <button disabled>Appointments</button>
+
+            <button id="signOutButton" class="logout-button">
+                Sign Out
+            </button>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Vaccination Records</h1>
+                <p>Manage vaccination histories for registered pets.</p>
+            </div>
+        </header>
+
+        <section class="owners-panel">
+
+            <div class="owners-toolbar">
+                <input
+                    type="search"
+                    id="vaccinationSearch"
+                    placeholder="Search vaccination records..."
+                    disabled
+                >
+
+                <button id="createVaccinationButton">
+                    + Add Vaccination
+                </button>
+            </div>
+
+            <p id="vaccinationsMessage" role="status">
+                Vaccination records will be available after backend integration.
+            </p>
+
+            <div class="table-wrapper">
+                <table class="owners-table">
+                    <thead>
+                        <tr>
+                            <th>Record ID</th>
+                            <th>Pet Name</th>
+                            <th>Vaccine Name</th>
+                            <th>Administration Date</th>
+                            <th>Next Due Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="vaccinationsTableBody">
+                        <tr>
+                            <td colspan="6">
+                                No vaccination records loaded.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <dialog id="createVaccinationModal" class="owner-modal pet-modal">
+
+        <h2>Add Vaccination</h2>
+
+        <form id="createVaccinationForm">
+
+            <label for="vaccinationPet">Pet *</label>
+            <select id="vaccinationPet" required disabled>
+                <option value="">Select a pet</option>
+            </select>
+
+            <label for="vaccineSelection">Vaccine Selection *</label>
+            <select id="vaccineSelection" required>
+                <option value="">Select a vaccine</option>
+                <option value="manual">Enter vaccine manually</option>
+            </select>
+
+            <div id="manualVaccineGroup" hidden>
+                <label for="manualVaccineName">Vaccine Name *</label>
+                <input
+                    type="text"
+                    id="manualVaccineName"
+                    placeholder="Enter vaccine name"
+                >
+            </div>
+
+            <label for="administrationDate">
+                Administration Date *
+            </label>
+
+            <input
+                type="date"
+                id="administrationDate"
+                required
+            >
+
+            <label for="nextDueDate">
+                Next Due Date (Optional)
+            </label>
+
+            <input
+                type="date"
+                id="nextDueDate"
+            >
+
+            <label for="vaccinationNotes">
+                Additional Notes (Optional)
+            </label>
+
+            <textarea
+                id="vaccinationNotes"
+                rows="4"
+                placeholder="Enter additional notes..."
+            ></textarea>
+
+            <p id="createVaccinationError" role="alert"></p>
+
+            <div class="modal-actions">
+                <button type="button" id="cancelVaccinationButton">
+                    Cancel
+                </button>
+
+                <button type="submit" id="saveVaccinationButton" disabled>
+                    Save Vaccination
+                </button>
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <dialog id="vaccinationDetailsModal" class="owner-modal pet-modal">
+
+        <h2>Vaccination Details</h2>
+
+        <div class="observation-details">
+
+            <label>Record ID</label>
+            <p id="vaccinationDetailId">—</p>
+
+            <label>Pet Name</label>
+            <p id="vaccinationDetailPet">—</p>
+
+            <label>Vaccine Name</label>
+            <p id="vaccinationDetailName">—</p>
+
+            <label>Administration Date</label>
+            <p id="vaccinationDetailDate">—</p>
+
+            <label>Next Due Date</label>
+            <p id="vaccinationDetailDue">—</p>
+
+            <label>Additional Notes</label>
+            <p id="vaccinationDetailNotes">—</p>
+
+        </div>
+
+        <button id="closeVaccinationDetails">
+            Close
+        </button>
+
+    </dialog>
+
+</body>
+</html>
