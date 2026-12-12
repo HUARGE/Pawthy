@@ -2010,7 +2010,7 @@ function setupBirthDateSelectors(inputId, containerId) {
     container.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
     container.style.gap = "8px";
 
-    container.append(day, month, year);
+    container.append(year, month, day);
 }
 
 setupBirthDateSelectors(
