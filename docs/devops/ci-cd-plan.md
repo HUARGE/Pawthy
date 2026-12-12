@@ -1,11 +1,12 @@
 # Pawthy CI/CD Plan
 
-## 1. Goals
-- Automatically validate pull requests before merging.
+## 1. Objectives
+
+- Automatically validate code changes before merging.
 - Run Django tests on pushes and pull requests.
 - Measure backend test coverage.
-- Enforce a minimum coverage threshold of 50%.
-- Define a future path for containerization and deployment.
+- Enforce a minimum test coverage threshold of 50%.
+- Establish a foundation for future containerization and deployment.
 
 ## 2. Technology Stack
 
@@ -13,25 +14,27 @@
 |---|---|
 | Backend | Django 6.1.4 |
 | REST API | Django REST Framework 3.18.3 |
-| Frontend | HTML, CSS and JavaScript |
-| Development database | MySQL |
-| Local and CI test database | SQLite |
-| MySQL driver | PyMySQL |
-| Environment configuration | python-dotenv |
-| CI/CD platform | GitHub Actions |
-| Python version in CI | 3.12 |
-| Test framework | Django Test Framework |
-| Coverage | Coverage.py |
+| Frontend | HTML, CSS, and JavaScript |
+| Development Database | MySQL |
+| Local and CI Test Database | SQLite |
+| MySQL Driver | PyMySQL |
+| Environment Configuration | python-dotenv |
+| CI/CD Platform | GitHub Actions |
+| Python Version in CI | 3.12 |
+| Testing Framework | Django Test Framework |
+| Code Coverage | Coverage.py |
 
 ## 3. Database Configuration
 
-Pawthy supports MySQL and SQLite.
+Pawthy supports both MySQL and SQLite.
 
-Database selection is controlled by DB_ENGINE:
-- DB_ENGINE=mysql: MySQL is used.
-- Otherwise: SQLite is used.
+Database selection is controlled by the DB_ENGINE environment variable:
 
-MySQL connection variables:
+- DB_ENGINE=mysql: Uses MySQL.
+- Any other value or an unset variable: Uses SQLite.
+
+The MySQL configuration requires the following environment variables:
+
 - DB_NAME
 - DB_USER
 - DB_PASSWORD
@@ -42,24 +45,27 @@ The current CI workflow uses SQLite and does not require a MySQL server.
 
 ## 4. Continuous Integration
 
-Workflow location: `.github/workflows/CI.yaml`
+Workflow file: `.github/workflows/CI.yaml`
 
-Triggers:
-- Push to main and develop.
-- Pull requests targeting main and develop.
+The workflow is triggered by:
+
+- Pushes to the main and develop branches.
+- Pull requests targeting the main and develop branches.
 
 ### Current CI Job: test
 
+The current workflow performs the following steps:
+
 1. Checks out the repository.
 2. Sets up Python 3.12.
-3. Installs requirements.txt.
+3. Installs project dependencies from requirements.txt.
 4. Installs Coverage.py.
-5. Runs Django tests with coverage.
+5. Runs Django tests with coverage measurement.
 6. Enforces a minimum coverage threshold of 50%.
-7. Generates coverage.xml.
-8. Uploads the coverage report as an artifact.
+7. Generates a coverage.xml report.
+8. Uploads the coverage report as a GitHub Actions artifact.
 
-Commands:
+The commands executed by the workflow are:
 
 ```bash
 pip install -r requirements.txt
@@ -69,56 +75,65 @@ coverage report --fail-under=50
 coverage xml
 ```
 
-A failed test or coverage below 50% causes the CI job to fail.
+The CI job fails if a test fails or the coverage threshold is not met.
 
-## 5. Coverage Configuration
+## 5. Code Coverage Configuration
 
 Coverage settings are maintained in `.coveragerc`.
 
-The configuration excludes migrations, test files, virtual environments, manage.py and selected Django configuration files.
+The configuration excludes:
 
-Coverage reports are generated in terminal and XML formats. The XML report is uploaded as a GitHub Actions artifact.
+- Database migration files.
+- Test files.
+- Virtual environment files.
+- manage.py.
+- Selected Django configuration files.
+
+Coverage.py generates terminal and XML reports. The XML report is uploaded as a GitHub Actions artifact.
 
 ## 6. Branch Protection
 
-The current CI job is named `test`.
+The current GitHub Actions job is named `test`.
 
-The `test` check should be configured as a required status check for main and develop. Pull requests should not be merged until the required check passes.
+The `test` status check should be configured as a required status check for the main and develop branches.
 
-Configure the check in GitHub after it has run successfully at least once.
+Pull requests should not be merged until the required check passes.
+
+The required status check must be selected in GitHub after the workflow has run successfully at least once.
 
 ## 7. Continuous Delivery and Future Improvements
 
-The following features are planned and are not currently implemented in the CI workflow:
+The following features are planned but are not currently implemented in the CI workflow:
 
-- Backend Docker image.
-- Frontend Nginx container.
+- Backend Docker image creation.
+- Frontend Nginx containerization.
 - Docker Compose integration.
-- Publishing images to GitHub Container Registry.
-- Automatic staging deployment.
-- Production deployment from version tags.
-- Manual production approval.
-- Deployment health checks and rollback.
-- Frontend linting and API specification validation.
+- Publishing container images to GitHub Container Registry.
+- Automated staging deployment.
+- Production deployment using version tags.
+- Manual production deployment approval.
+- Deployment health checks and rollback mechanisms.
+- Frontend linting.
+- API specification validation.
 
 ## 8. Security
 
-- Never commit `.env` or production credentials.
-- Use `.env.example` for placeholder configuration.
-- Store production secrets in GitHub Actions secrets.
-- Provide database credentials through environment variables.
+- Never commit `.env` files or production credentials.
+- Use `.env.example` to provide placeholder configuration.
+- Store production credentials in GitHub Actions secrets.
+- Pass database credentials through environment variables.
 
 ## 9. Implementation Status
 
 | Feature | Status |
 |---|---|
 | GitHub Actions CI | Implemented |
-| Automated Django tests | Implemented |
-| Coverage reporting | Implemented |
-| 50% coverage threshold | Implemented |
-| Coverage XML artifact | Implemented |
-| Required status check | To be configured/verified |
-| Docker builds | Planned |
-| GHCR publishing | Planned |
-| Staging deployment | Planned |
-| Production deployment | Planned |
+| Automated Django Tests | Implemented |
+| Code Coverage Reporting | Implemented |
+| 50% Coverage Threshold | Implemented |
+| Coverage XML Artifact | Implemented |
+| Required Status Check | To Be Configured / Verified |
+| Docker Builds | Planned |
+| GHCR Publishing | Planned |
+| Staging Deployment | Planned |
+| Production Deployment | Planned |

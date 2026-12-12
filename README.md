@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/HUARGE/Pawthy/actions/workflows/CI.yaml/badge.svg?branch=develop)](https://github.com/HUARGE/Pawthy/actions/workflows/CI.yaml)
 
-Pawthy is a digital health record platform for pets, bringing vaccinations, veterinary visits, and medical history together in one place.
+Pawthy is a digital health record platform for pets. It brings vaccination records, veterinary visits, and medical history together in one place.
 
 ## Technology Stack
 
@@ -10,48 +10,50 @@ Pawthy is a digital health record platform for pets, bringing vaccinations, vete
 - Django 6.1.4
 - Django REST Framework 3.18.3
 - MySQL and SQLite
-- HTML, CSS and JavaScript
+- HTML, CSS, and JavaScript
 - GitHub Actions
 - Coverage.py
 
 ## Prerequisites
 
-- Python 3.12 or another compatible supported Python version
+- Python 3.12 (recommended to match the CI environment)
 - Git
 - MySQL Server (only if using MySQL)
 
 ## Local Installation
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/HUARGE/Pawthy.git
 cd Pawthy
 ```
 
-### 2. Create a virtual environment
+### 2. Create and Activate a Virtual Environment
 
-Windows Git Bash:
+For Windows Git Bash:
 
 ```bash
 python -m venv .venv
 source .venv/Scripts/activate
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 python -m pip install coverage
 ```
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
+
+Create a local environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-For local SQLite development, configure `.env`:
+For local SQLite development, use the following configuration in `.env`:
 
 ```env
 SECRET_KEY=change-me
@@ -59,9 +61,9 @@ DEBUG=True
 DB_ENGINE=sqlite
 ```
 
-SQLite is used when DB_ENGINE is not set to mysql.
+SQLite is used whenever DB_ENGINE is not set to mysql.
 
-For MySQL, configure:
+To use MySQL, configure `.env` as follows:
 
 ```env
 SECRET_KEY=your-secret-key
@@ -74,27 +76,29 @@ DB_HOST=localhost
 DB_PORT=3306
 ```
 
-Make sure MySQL is running before using the MySQL configuration.
+Make sure the MySQL server is running before using the MySQL configuration.
 
 Never commit your actual `.env` file or production credentials.
 
-### 5. Apply migrations
+### 5. Apply Database Migrations
 
 ```bash
 python manage.py migrate
 ```
 
-### 6. Run the development server
+### 6. Start the Development Server
 
 ```bash
 python manage.py runserver
 ```
 
-Application URL: http://127.0.0.1:8000/
+The application will be available at:
+
+http://127.0.0.1:8000/
 
 ## Running Tests
 
-Run Django tests:
+Run the Django test suite:
 
 ```bash
 python manage.py test
@@ -114,9 +118,9 @@ The CI pipeline enforces a minimum coverage threshold of 50%.
 
 GitHub Actions workflow: `.github/workflows/CI.yaml`
 
-The workflow runs on pushes to main and develop and pull requests targeting these branches.
+The workflow runs on pushes to the main and develop branches and on pull requests targeting these branches.
 
-Pipeline steps:
+The pipeline:
 
 1. Sets up Python 3.12.
 2. Installs project dependencies.
@@ -133,4 +137,4 @@ Pipeline steps:
 
 ## License
 
-See the LICENSE file.
+See the LICENSE file for license information.
