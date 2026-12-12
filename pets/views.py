@@ -16,7 +16,7 @@ from accounts.views import _parse_limit
 from .catalogues import CLINIC_TZ, SPECIES, SYMPTOMS
 from .models import MedicalRecord, Observation, Pet
 from .permissions import PetAccessPermission
-from .serializers import (MedicalRecordSerializer, ObservationSerializer, PetSerializer,
+from .serializers import (MedicalRecordInputSerializer, MedicalRecordSerializer, ObservationSerializer, PetSerializer,
                           VetPetUpdateSerializer)
 
 
@@ -202,10 +202,16 @@ class ObservationDetailView(ProtectedView):
 
 
 class MedicalRecordListView(ProtectedView):
-    # US-07's veterinarian POST implementation is intentionally left to its assigned developer.
     write_roles = (User.Role.VET,)
 
     def get(self, request, pet_id):
         pet = get_pet(request.user, pet_id)
         qs = MedicalRecord.objects.filter(pet=pet, deleted_at__isnull=True)
         return page(qs, request, MedicalRecordSerializer, "visit_date")
+
+    def post(self, request, pet_id):
+        pet = get_pet(request.user, pet_id)
+        serializer = MedicalRecordInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        record = serializer.save(pet=pet, veterinarian=request.user)
+        return Response(MedicalRecordSerializer(record).data, status=status.HTTP_201_CREATED)

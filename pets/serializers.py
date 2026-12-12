@@ -149,3 +149,20 @@ class MedicalRecordSerializer(serializers.ModelSerializer):
                   "reason_for_visit", "clinical_findings", "diagnosis", "treatment",
                   "prescribed_medication", "additional_clinical_notes")
         read_only_fields = fields
+
+
+VISIT_TYPES = ("ROUTINE_CHECKUP", "VACCINATION", "ILLNESS", "FOLLOW_UP", "OTHER")
+
+
+class MedicalRecordInputSerializer(StrictSerializer, serializers.ModelSerializer):
+    visit_type = serializers.ChoiceField(choices=VISIT_TYPES)
+
+    class Meta:
+        model = MedicalRecord
+        fields = ("visit_date", "visit_type", "reason_for_visit", "clinical_findings",
+                  "diagnosis", "treatment", "prescribed_medication", "additional_clinical_notes")
+
+    def validate_visit_date(self, value):
+        if value > timezone.localdate(timezone=CLINIC_TZ):
+            raise serializers.ValidationError("Visit date cannot be in the future.")
+        return value
