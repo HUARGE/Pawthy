@@ -637,16 +637,88 @@ if (
         clinicalDetails.close();
     };
 
-    /* Clinical record API pending */
+/* Clinical Record API */
 
-    clinicalForm.addEventListener("submit", event => {
-        event.preventDefault();
+const clinicalPet = document.getElementById("clinicalPet");
+const saveClinicalButton = document.getElementById("saveClinicalButton");
 
-        clinicalError.textContent =
-            "Clinical record API is not connected yet.";
-    });
+async function loadClinicalPets() {
+    clinicalPet.disabled = true;
+    saveClinicalButton.disabled = true;
+    clinicalPet.replaceChildren(new Option("Select a pet", ""));
 
-    document.getElementById("saveClinicalButton").disabled = true;
+    try {
+        let cursor = null;
+
+        do {
+            const query = cursor
+                ? `?limit=100&cursor=${encodeURIComponent(cursor)}`
+                : "?limit=100";
+
+            const data = await apiRequest(`/pets${query}`);
+
+            for (const pet of data.items) {
+                clinicalPet.add(
+                    new Option(`${pet.name} (${pet.owner_id})`, pet.id)
+                );
+            }
+
+            cursor = data.next_cursor;
+        } while (cursor);
+
+        clinicalPet.disabled = false;
+        saveClinicalButton.disabled = clinicalPet.options.length <= 1;
+
+    } catch (error) {
+        clinicalError.textContent = error.message;
+    }
+}
+
+document.getElementById("createClinicalButton")
+    .addEventListener("click", loadClinicalPets);
+
+clinicalForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    clinicalError.textContent = "";
+
+    if (!clinicalPet.value) {
+        clinicalError.textContent = "Please select a pet.";
+        return;
+    }
+
+    saveClinicalButton.disabled = true;
+
+    const payload = {
+        visit_date: visitDate.value,
+        visit_type: document.getElementById("visitType").value.toUpperCase(),
+        reason_for_visit: document.getElementById("clinicalReason").value.trim(),
+        clinical_findings: document.getElementById("clinicalFindings").value.trim(),
+        diagnosis: document.getElementById("clinicalDiagnosis").value.trim(),
+        treatment: document.getElementById("clinicalTreatment").value.trim(),
+        prescribed_medication: document.getElementById("clinicalMedication").value.trim(),
+        additional_clinical_notes: document.getElementById("clinicalNotes").value.trim()
+    };
+
+    try {
+        await apiRequest(
+            `/pets/${encodeURIComponent(clinicalPet.value)}/medical-records`,
+            {
+                method: "POST",
+                body: JSON.stringify(payload)
+            }
+        );
+
+        clinicalModal.close();
+        alert("Clinical record created successfully.");
+        window.location.reload();
+
+    } catch (error) {
+        clinicalError.textContent = error.message;
+    } finally {
+        saveClinicalButton.disabled = false;
+    }
+});
+   
 }
 const vaccinationForm = document.getElementById("createVaccinationForm");
 
