@@ -1,111 +1,139 @@
-# CI/CD Plan (Sprint 3)
+# Pawthy CI/CD Plan
 
-## 1. Goals
-- Every pull request is checked automatically before review.
-- Only code that passes the checks can be merged into `develop` and `main`.
-- Docker images are built once, stored in a registry, and deployed from there.
-- Staging is updated automatically; production is updated only from a release tag.
+## 1. Objectives
 
-## 2. Scope and assumptions
-| Item | Decision |
+- Automatically validate code changes before merging.
+- Run Django tests on pushes and pull requests.
+- Measure backend test coverage.
+- Enforce a minimum test coverage threshold of 50%.
+- Establish a foundation for future containerization and deployment.
+
+## 2. Technology Stack
+
+| Component | Technology |
 |---|---|
-| Backend | Python (FastAPI or Django, to be confirmed in an ADR) |
-| Frontend | Plain HTML, CSS and JavaScript (no build step) |
-| CI/CD tool | GitHub Actions |
-| Container | Docker (one image for the backend, one Nginx image for the static frontend) |
-| Registry | GitHub Container Registry (`ghcr.io`) |
-| Deploy target | Cloud VPS running Docker Compose |
+| Backend | Django 6.1.4 |
+| REST API | Django REST Framework 3.18.3 |
+| Frontend | HTML, CSS, and JavaScript |
+| Development Database | MySQL |
+| Local and CI Test Database | SQLite |
+| MySQL Driver | PyMySQL |
+| Environment Configuration | python-dotenv |
+| CI/CD Platform | GitHub Actions |
+| Python Version in CI | 3.12 |
+| Testing Framework | Django Test Framework |
+| Code Coverage | Coverage.py |
 
-## 3. Pipeline overview
-| Event | Pipeline |
-|---|---|
-| Pull request into `develop` or `main` | CI: lint, test, API validation, Docker builds (no push) |
-| Merge into `develop` | CI, push images to GHCR, deploy to staging |
-| Tag `vX.Y.Z` on `main` | Push versioned images, deploy to production (manual approval) |
+## 3. Database Configuration
 
-## 4. CI jobs
-| Job | Purpose | Tool |
-|---|---|---|
-| `lint` | Backend code style and static checks | `ruff` |
-| `test` | Backend unit and smoke tests | `pytest` |
-| `frontend-lint` | HTML and JavaScript checks | `htmlhint`, `eslint` |
-| `api-validate` | Validate `api/openapi.yaml` | OpenAPI validator |
-| `docker-build` | Check that backend and frontend images build | `docker build` |
+Pawthy supports both MySQL and SQLite.
 
-Since the frontend has no build step, there is no bundling job; the frontend files are copied into an Nginx image as they are.
+Database selection is controlled by the DB_ENGINE environment variable:
 
-## 5. Branch protection integration
-- Required status checks for `main` and `develop`: `lint`, `test`, `docker-build`.
-- `frontend-lint` and `api-validate` become required once they are stable.
-- GitHub lists a check only after it has run once, so the workflow is merged and run on a PR first, then the checks are marked as required.
+- DB_ENGINE=mysql: Uses MySQL.
+- Any other value or an unset variable: Uses SQLite.
 
-## 6. Continuous delivery
-- Image names: `ghcr.io/huarge/pawthy-backend` and `ghcr.io/huarge/pawthy-frontend`.
-- Image tags: commit SHA, `develop` (staging), `X.Y.Z` and `latest` (release).
-- Staging: deployed automatically after a merge into `develop`.
-- Production: deployed from a release tag after manual approval (GitHub Environment protection rule).
-- Deploy step: GitHub Actions connects to the VPS over SSH and runs `docker compose pull && docker compose up -d`.
-- Serving: the Nginx container serves the static frontend and forwards API requests to the backend container (to be confirmed in an ADR).
-- Health check: the pipeline calls `/health` after deploy.
-- Rollback: redeploy the previous image tags.
+The MySQL configuration requires the following environment variables:
 
-## 7. Secrets and environments
-- GitHub Environments: `staging` and `production`.
-- Environment secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `DATABASE_URL`, `SECRET_KEY`.
-- Never commit `.env`; keep a `.env.example` with placeholder values.
-- The deploy SSH key has deploy-only permissions on the VPS.
+- DB_NAME
+- DB_USER
+- DB_PASSWORD
+- DB_HOST
+- DB_PORT
 
-## 8. Rollout phases (Sprint 3)
-1. **CI workflow:** lint, test, frontend lint, Docker builds on pull requests.
-2. **Protection and registry:** required status checks, image push to GHCR.
-3. **Staging:** automatic deploy after a merge into `develop`.
-4. **Production:** deploy from a release tag with manual approval; document the release process.
+The current CI workflow uses SQLite and does not require a MySQL server.
 
-## 9. Prerequisites from the team
-- Backend framework confirmed (FastAPI or Django) and recorded as an ADR.
-- Frontend folder location agreed (for example `frontend/`).
-- `Dockerfile` for the backend, `Dockerfile` for the Nginx frontend, and `docker-compose.yml` in the repository.
-- At least one smoke test and a `/health` endpoint.
-- A VPS or cloud account for staging and production.
+## 4. Continuous Integration
 
-## 10. Risks and open questions
-- Too few tests make a green pipeline meaningless.
-- The frontend needs the API base URL per environment, and the backend needs CORS settings if they are served from different origins.
-- Free-tier VPS options may be limited or unreliable.
-- Leaked secrets in commits; mitigate with `.env.example` and secret scanning.
+Workflow file: `.github/workflows/CI.yaml`
 
-## Appendix: CI workflow skeleton (draft, not yet implemented)
-```yaml
-name: CI
-on:
-  pull_request:
-    branches: [develop, main]
-  push:
-    branches: [develop, main]
+The workflow is triggered by:
 
-jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install ruff
-      - run: ruff check .
+- Pushes to the main and develop branches.
+- Pull requests targeting the main and develop branches.
 
-  frontend-lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - run: npx --yes htmlhint "**/*.html"   # adjust path to the frontend folder
+### Current CI Job: test
 
-  docker-build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker build -t pawthy-backend:ci .   # adjust path and add the frontend image
+The current workflow performs the following steps:
+
+1. Checks out the repository.
+2. Sets up Python 3.12.
+3. Installs project dependencies from requirements.txt.
+4. Installs Coverage.py.
+5. Runs Django tests with coverage measurement.
+6. Enforces a minimum coverage threshold of 50%.
+7. Generates a coverage.xml report.
+8. Uploads the coverage report as a GitHub Actions artifact.
+
+The commands executed by the workflow are:
+
+```bash
+pip install -r requirements.txt
+pip install coverage
+coverage run manage.py test
+coverage report --fail-under=50
+coverage xml
 ```
+
+The CI job fails if a test fails or the coverage threshold is not met.
+
+## 5. Code Coverage Configuration
+
+Coverage settings are maintained in `.coveragerc`.
+
+The configuration excludes:
+
+- Database migration files.
+- Test files.
+- Virtual environment files.
+- manage.py.
+- Selected Django configuration files.
+
+Coverage.py generates terminal and XML reports. The XML report is uploaded as a GitHub Actions artifact.
+
+## 6. Branch Protection
+
+The current GitHub Actions job is named `test`.
+
+The `test` status check should be configured as a required status check for the main and develop branches.
+
+Pull requests should not be merged until the required check passes.
+
+The required status check must be selected in GitHub after the workflow has run successfully at least once.
+
+## 7. Continuous Delivery and Future Improvements
+
+The following features are planned but are not currently implemented in the CI workflow:
+
+- Backend Docker image creation.
+- Frontend Nginx containerization.
+- Docker Compose integration.
+- Publishing container images to GitHub Container Registry.
+- Automated staging deployment.
+- Production deployment using version tags.
+- Manual production deployment approval.
+- Deployment health checks and rollback mechanisms.
+- Frontend linting.
+- API specification validation.
+
+## 8. Security
+
+- Never commit `.env` files or production credentials.
+- Use `.env.example` to provide placeholder configuration.
+- Store production credentials in GitHub Actions secrets.
+- Pass database credentials through environment variables.
+
+## 9. Implementation Status
+
+| Feature | Status |
+|---|---|
+| GitHub Actions CI | Implemented |
+| Automated Django Tests | Implemented |
+| Code Coverage Reporting | Implemented |
+| 50% Coverage Threshold | Implemented |
+| Coverage XML Artifact | Implemented |
+| Required Status Check | To Be Configured / Verified |
+| Docker Builds | Planned |
+| GHCR Publishing | Planned |
+| Staging Deployment | Planned |
+| Production Deployment | Planned |
