@@ -255,6 +255,19 @@
                     <input type="text" id="editMicrochipNumber">
                 </div>
 
+
+                <label for="editClinicalStatus">Clinical Status *</label>
+                <select id="editClinicalStatus" required>
+                    <option value="ACTIVE">Active</option>
+                    <option value="DECEASED">Deceased</option>
+                    <option value="NO_LONGER_AT_CLINIC">No Longer at Clinic</option>
+                </select>
+
+                <p class="photo-help">
+                    Clinical status is independent of the owner's archive setting.
+                    Existing health records are retained.
+                </p>
+
                 <p id="editPetError" role="alert"></p>
 
                 <div class="modal-actions">

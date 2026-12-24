@@ -4119,3 +4119,73 @@ html[data-theme="dark"] .pet-overview-active {
         max-width: 100%;
     }
 }
+
+
+/* Sprint 4 Clinical Profile Photo */
+
+.clinical-profile-photo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    min-width: 0;
+}
+
+.clinical-photo-frame {
+    width: 112px;
+    height: 112px;
+    max-width: 100%;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.clinical-photo-frame span {
+    font-size: 38px;
+}
+
+.clinical-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.clinical-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.clinical-photo-actions button {
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.clinical-photo-remove {
+    color: var(--danger);
+    background: var(--background);
+    border: 1px solid var(--border);
+}
+
+.clinical-photo-status {
+    color: var(--danger);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.clinical-photo-status:empty {
+    display: none;
+}
+
+#petPhotoPreview[hidden],
+.clinical-photo-frame [hidden] {
+    display: none !important;
+}
