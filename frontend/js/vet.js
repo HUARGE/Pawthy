@@ -308,7 +308,6 @@ if (
         const row = document.createElement("tr");
 
         const values = [
-            owner.id,
             owner.full_name,
             owner.phone_number,
             owner.email || "—"
@@ -444,19 +443,52 @@ if (
     createForm.addEventListener("submit", async event => {
         event.preventDefault();
 
-        saveOwner.disabled = true;
+        if (saveOwner.disabled) return;
         createError.textContent = "";
 
+        const fullName = document.getElementById("ownerFullName");
+        const phone = document.getElementById("ownerPhone");
+        const email = document.getElementById("ownerEmail");
+
+        function showValidationError(field, message) {
+            createError.textContent = message;
+            field.focus();
+        }
+
+        if (!fullName.value.trim()) {
+            showValidationError(fullName, "Full name is required.");
+            return;
+        }
+
+        if (!phone.value.trim()) {
+            showValidationError(phone, "Phone number is required.");
+            return;
+        }
+
+        const normalizedPhone = phone.value.trim().replace(/[\s\-()]/g, "");
+
+        if (!/^\+?[0-9]{7,15}$/.test(normalizedPhone)) {
+            showValidationError(phone, "Enter 7-15 digits, optionally prefixed by +.");
+            return;
+        }
+
+        if (!email.value.trim()) {
+            showValidationError(email, "Email is required.");
+            return;
+        }
+
+        if (email.validity.typeMismatch || email.value.trim().length > 254) {
+            showValidationError(email, "Enter a valid email address.");
+            return;
+        }
+
         const payload = {
-            full_name: document.getElementById("ownerFullName").value.trim(),
-            phone_number: document.getElementById("ownerPhone").value.trim()
+            full_name: fullName.value.trim(),
+            phone_number: normalizedPhone,
+            email: email.value.trim()
         };
 
-        const email = document.getElementById("ownerEmail").value.trim();
-
-        if (email) {
-            payload.email = email;
-        }
+        saveOwner.disabled = true;
 
         try {
             const data = await apiRequest("/pet-owners", {
@@ -5500,3 +5532,51 @@ mountPetWorkspace()
         console.warn("Pet workspace could not be loaded:", error.message);
         finishWorkspaceLoading(error, true);
     });
+
+
+// English fallback for native form validation.
+document.addEventListener("invalid", event => {
+    const field = event.target;
+
+    if (!field.form || field.form.noValidate ||
+        field.validity.customError) return;
+
+    let message = "";
+
+    if (field.validity.valueMissing) {
+        message = field.tagName === "SELECT"
+            ? "Please select an option."
+            : field.type === "file"
+                ? "Please select a file."
+                : "Please complete this field.";
+    } else if (field.validity.typeMismatch) {
+        message = field.type === "email"
+            ? "Please enter a valid email address."
+            : "Please enter a valid value.";
+    } else if (!field.validity.valid) {
+        message = "Please enter a valid value.";
+    }
+
+    if (!message) return;
+
+    field.setCustomValidity(message);
+
+    // Clear only this fallback, preserving other validators.
+    function clearFallback() {
+        if (field.validationMessage === message) {
+            field.setCustomValidity("");
+        }
+        field.removeEventListener("input", clearFallback);
+        field.removeEventListener("change", clearFallback);
+        form.removeEventListener("reset", clearFallback);
+        dialog?.removeEventListener("close", clearFallback);
+    }
+
+    const form = field.form;
+    const dialog = field.closest("dialog");
+
+    field.addEventListener("input", clearFallback);
+    field.addEventListener("change", clearFallback);
+    form.addEventListener("reset", clearFallback);
+    dialog?.addEventListener("close", clearFallback);
+}, true);
