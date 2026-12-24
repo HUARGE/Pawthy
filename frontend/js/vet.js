@@ -3277,8 +3277,7 @@ if (clinicContactForm) {
 }
 
 // Shared Pawthy theme
-const savedTheme = localStorage.getItem("pawthy_theme") || "light";
-document.documentElement.setAttribute("data-theme", savedTheme);
+document.documentElement.setAttribute("data-theme", "light");
 
 if (document.body.classList.contains("vet-page")) {
     const logoutButton = document.querySelector("#logoutButton, #signOutButton");
@@ -3329,9 +3328,76 @@ if (document.body.classList.contains("vet-page")) {
 
         updateThemeLabel();
 
-        import("./auth.js").then(({ initTheme }) => {
-            initTheme("theme-toggle");
+        const themeToken = sessionStorage.getItem("pawthy_token");
+
+        function sameThemeSession() {
+            return Boolean(themeToken) &&
+                sessionStorage.getItem("pawthy_token") === themeToken;
+        }
+
+        function applyAccountTheme(value) {
+            if (!["LIGHT", "DARK"].includes(value)) {
+                throw new Error("Invalid account theme.");
+            }
+
+            const theme = value.toLowerCase();
+            document.documentElement.dataset.theme = theme;
+            themeButton.textContent =
+                theme === "dark" ? "☀️ Light" : "🌙 Dark";
+            updateThemeLabel();
+        }
+
+        async function loadAccountTheme() {
+            themeButton.disabled = true;
+
+            try {
+                const preference = await apiRequest("/me/theme");
+
+                if (!sameThemeSession()) return;
+
+                applyAccountTheme(preference.theme);
+            } catch {
+                if (sameThemeSession()) {
+                    alert("Unable to load your saved theme. Light mode will be used.");
+                }
+            } finally {
+                if (sameThemeSession()) {
+                    themeButton.disabled = false;
+                }
+            }
+        }
+
+        applyAccountTheme("LIGHT");
+
+        themeButton.addEventListener("click", async () => {
+            if (!sameThemeSession() || themeButton.disabled) return;
+
+            const next = document.documentElement.dataset.theme === "dark"
+                ? "LIGHT" : "DARK";
+
+            themeButton.disabled = true;
+
+            try {
+                const preference = await apiRequest("/me/theme", {
+                    method: "PATCH",
+                    body: JSON.stringify({ theme: next })
+                });
+
+                if (!sameThemeSession()) return;
+
+                applyAccountTheme(preference.theme);
+            } catch {
+                if (sameThemeSession()) {
+                    alert("Unable to save your theme. Please try again.");
+                }
+            } finally {
+                if (sameThemeSession()) {
+                    themeButton.disabled = false;
+                }
+            }
         });
+
+        loadAccountTheme();
     }
 }
 /* PET PROFILE LIST */
