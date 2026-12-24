@@ -3309,7 +3309,7 @@ if (clinicContactForm) {
 }
 
 // Shared Pawthy theme
-document.documentElement.setAttribute("data-theme", "light");
+
 
 if (document.body.classList.contains("vet-page")) {
     const logoutButton = document.querySelector("#logoutButton, #signOutButton");
@@ -3374,6 +3374,15 @@ if (document.body.classList.contains("vet-page")) {
 
             const theme = value.toLowerCase();
             document.documentElement.dataset.theme = theme;
+            if (sameThemeSession()) {
+                try {
+                    sessionStorage.setItem(
+                        "pawthy_vet_theme_cache",
+                        JSON.stringify({ token: themeToken, theme: value })
+                    );
+                } catch {}
+            }
+
             themeButton.textContent =
                 theme === "dark" ? "☀️ Light" : "🌙 Dark";
             updateThemeLabel();
@@ -3390,7 +3399,7 @@ if (document.body.classList.contains("vet-page")) {
                 applyAccountTheme(preference.theme);
             } catch {
                 if (sameThemeSession()) {
-                    alert("Unable to load your saved theme. Light mode will be used.");
+                    alert("Unable to load your saved theme. The current theme will be used.");
                 }
             } finally {
                 if (sameThemeSession()) {
@@ -3399,7 +3408,10 @@ if (document.body.classList.contains("vet-page")) {
             }
         }
 
-        applyAccountTheme("LIGHT");
+        themeButton.textContent =
+            document.documentElement.dataset.theme === "dark"
+                ? "☀️ Light" : "🌙 Dark";
+        updateThemeLabel();
 
         themeButton.addEventListener("click", async () => {
             if (!sameThemeSession() || themeButton.disabled) return;
