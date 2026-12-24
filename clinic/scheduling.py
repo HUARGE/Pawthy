@@ -17,7 +17,7 @@ from pets.catalogues import CLINIC_TZ
 from pets.models import Pet
 from pets.serializers import StrictSerializer
 from pets.views import ProtectedView, get_owner
-from .models import Appointment, AppointmentPet, CalendarBlock, ClinicContact, WeeklySchedule
+from .models import Appointment, AppointmentNotice, AppointmentPet, CalendarBlock, ClinicContact, WeeklySchedule
 
 TZ_NAME = "Europe/Istanbul"
 VET = User.Role.VET
@@ -491,6 +491,8 @@ class AppointmentDetailView(ProtectedView):
     def patch(self, request, appointment_id):
         schedule = schedule_row(lock=True)
         app = get_uuid(visible_appointments(request.user), appointment_id)
+        # Compare only owner-visible content; a vet-only note edit must not issue a notice.
+        before = appointment_dict(app)
         data = validated(AppointmentUpdate, request.data, partial=True)
         items = data.pop("pets", None)
         if items is not None:
@@ -505,4 +507,14 @@ class AppointmentDetailView(ProtectedView):
         app.save()
         if items is not None:
             replace_pets(app, items)
+        after = appointment_dict(app)
+        # Order is not a material change to the set of pets.
+        before["pets"].sort(key=lambda row: row["pet_id"])
+        after["pets"].sort(key=lambda row: row["pet_id"])
+        if before != after:
+            kind = "CANCELLED" if before["status"] != "CANCELLED" and app.status == "CANCELLED" else "UPDATED"
+            AppointmentNotice.objects.create(
+                appointment=app, owner=app.owner, kind=kind, starts_at=app.starts_at,
+                ends_at=app.ends_at, status=app.status,
+            )
         return Response(appointment_dict(app, True))

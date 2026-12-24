@@ -4,7 +4,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from .catalogues import CLINIC_TZ, LIFE_STAGES, SYMPTOM_GROUPS
-from .models import MedicalRecord, Observation, Pet
+from .models import ClinicalPhoto, MedicalRecord, Observation, Pet
 
 
 class StrictSerializer:
@@ -23,12 +23,15 @@ class PetSerializer(StrictSerializer, serializers.ModelSerializer):
     birth_date_accuracy = serializers.ChoiceField(choices=("EXACT", "ESTIMATED"))
     microchip_status = serializers.ChoiceField(choices=("YES", "NO"))
     estimated_age_months = serializers.SerializerMethodField()
+    clinical_photo_url = serializers.SerializerMethodField()
+    birthday_today = serializers.SerializerMethodField()
 
     class Meta:
         model = Pet
         fields = ("id", "owner_id", "name", "species_code", "other_species_name", "breed",
                   "date_of_birth", "estimated_age_months", "sex", "life_stage", "birth_date_accuracy",
-                  "microchip_status", "microchip_number", "clinical_status", "archived_by_owner")
+                  "microchip_status", "microchip_number", "clinical_status", "archived_by_owner",
+                  "clinical_photo_url", "birthday_today")
         read_only_fields = ("id", "clinical_status", "archived_by_owner")
 
     def validate(self, attrs):
@@ -52,8 +55,29 @@ class PetSerializer(StrictSerializer, serializers.ModelSerializer):
         dob = pet.date_of_birth
         return max(0, (today.year - dob.year) * 12 + today.month - dob.month - (today.day < dob.day))
 
+    def get_clinical_photo_url(self, pet):
+        if not pet.pk:
+            return None
+        present = getattr(pet, "has_clinical_photo", None)
+        if present is None:
+            present = ClinicalPhoto.objects.filter(pet=pet).exists()
+        if not present:
+            return None
+        path = f"/api/v1/pets/{pet.pk}/clinical-photo"
+        request = self.context.get("request")
+        return request.build_absolute_uri(path) if request else path
+
+    def get_birthday_today(self, pet):
+        today = timezone.localdate(timezone=CLINIC_TZ)
+        birth = pet.date_of_birth
+        return bool(birth and pet.birth_date_accuracy == "EXACT" and
+                    pet.clinical_status == "ACTIVE" and not pet.archived_by_owner and
+                    (birth.month, birth.day) == (today.month, today.day))
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
+        if not data.get("clinical_photo_url"):
+            data.pop("clinical_photo_url", None)
         if instance.microchip_status == "NO":
             data.pop("microchip_number", None)
         if instance.species_code != "OTHER":

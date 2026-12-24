@@ -45,6 +45,8 @@ def update_vaccination(vaccination, data):
             if vaccination.reminder_state == Vaccination.ACTIVE:
                 vaccination.reminder_state = Vaccination.DISCONTINUED
         else:
+            if due != vaccination.reminder_due_date or vaccination.reminder_state != Vaccination.ACTIVE:
+                vaccination.reminder_read_at = None
             vaccination.reminder_due_date = due
             vaccination.reminder_state = Vaccination.ACTIVE
     if "previous_vaccination" in data:

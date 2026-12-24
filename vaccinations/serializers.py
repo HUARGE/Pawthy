@@ -3,6 +3,7 @@ import uuid
 from django.utils import timezone
 from rest_framework import serializers
 
+from accounts.models import User
 from pets.catalogues import CLINIC_TZ
 from pets.serializers import StrictSerializer
 
@@ -85,7 +86,7 @@ class VaccinationInputSerializer(StrictSerializer, serializers.Serializer):
 class ReminderSerializer(serializers.Serializer):
     def to_representation(self, vaccination):
         today = timezone.localdate(timezone=CLINIC_TZ)
-        return {
+        data = {
             "id": str(vaccination.pk),
             "pet_id": str(vaccination.pet_id),
             "pet_name": vaccination.pet.name,
@@ -94,3 +95,7 @@ class ReminderSerializer(serializers.Serializer):
             "due_date": vaccination.reminder_due_date.isoformat(),
             "status": reminder_status(vaccination, today),
         }
+        request = self.context.get("request")
+        if request and request.user.role == User.Role.OWNER:
+            data["read_at"] = vaccination.reminder_read_at.isoformat() if vaccination.reminder_read_at else None
+        return data

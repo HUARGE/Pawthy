@@ -30,7 +30,18 @@ cd Pawthy
 docker compose up --build -d
 ```
 
-The veterinarian login page is at http://localhost:8000/frontend/vet-login.html. The root URL (`/`) returns 404 because no page is mapped to it. Database migrations run automatically.
+Open http://localhost:8000/frontend/index.html for the landing page, or use the role-specific login pages:
+
+- Veterinarian: http://localhost:8000/frontend/vet-login.html
+- Pet owner: http://localhost:8000/frontend/login.html
+
+The root URL (`/`) returns 404 because no page is mapped to it. Database migrations run automatically. On a fresh, empty development database, provision the initial veterinarian account once with the following command (enter the password interactively):
+
+```bash
+docker compose exec web python manage.py create_vet vet@example.test
+```
+
+Then sign in as the veterinarian and create an owner account through the veterinarian portal. The owner uses the generated Owner ID and temporary password, and must replace that password on first login. Do not reset an existing database merely to prepare a demonstration.
 
 | Task | Command |
 |---|---|
@@ -114,9 +125,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-The application will be available at:
-
-http://127.0.0.1:8000/
+Open http://127.0.0.1:8000/frontend/index.html (the root URL returns 404). If this is a fresh database, provision the initial veterinarian account once with `python manage.py create_vet vet@example.test` and follow the role-specific onboarding steps above.
 
 ## Running Tests
 
@@ -136,6 +145,14 @@ coverage xml
 
 The CI pipeline enforces a minimum coverage threshold of 50%.
 
+The calendar JavaScript unit tests can also be run locally with Node.js installed:
+
+```bash
+node --test frontend/tests/calendar-intervals.test.cjs
+```
+
+For a release candidate, run migrations against a backup or synthetic populated database, verify both portal workflows in a browser, and repeat tests with the target MySQL configuration. The CI Django test result alone does not establish final product acceptance.
+
 ## Continuous Integration
 
 GitHub Actions workflow: `.github/workflows/CI.yaml`
@@ -153,7 +170,12 @@ The pipeline:
 
 ## Documentation
 
-- [Sprint 1 Project Report](docs/Pawthy_Sprint1_Team10-1.md)
+- [Sprint 1 Project Report](docs/sprint-reports/Pawthy_Sprint1_Team10-1.md)
+- [Sprint 4 Architecture](docs/architecture/sprint4-final-integration.md)
+- [Sprint 4 Backend Handoff](docs/architecture/sprint4-backend-handoff.md)
+- [Sprint 4 Verification and Delivery Checklist](docs/architecture/sprint4-candidate-verification.md)
+- [Sprint 4 Architecture Defense Preparation](docs/architecture/sprint4-defense-preparation.md)
+- [OpenAPI contract](api/openapi.yaml)
 - [CI/CD Plan](docs/devops/ci-cd-plan.md)
 - [Contributing Guidelines](CONTRIBUTING.md)
 

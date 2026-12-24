@@ -1,5 +1,7 @@
 # Sprint 4 — Calendar API and architecture handoff
 
+> **24 December candidate:** durable appointment notices are now implemented in the local final integration candidate. See [final architecture and transaction sequence](sprint4-final-integration.md); this #64 handoff remains historical.
+
 **Technical lead review:** Efe · 2026-12-19 · Issue [#64](https://github.com/HUARGE/Pawthy/issues/64)
 
 **Base:** [develop 892a628](https://github.com/HUARGE/Pawthy/commit/892a628a8901af694b85d258ff8f056ed0b12c02), which includes PRs #71–76. This document describes the proposed #64 patch on that base, not a final release/acceptance. The 17 December [strict scheduling ADR](../adr/0001-sprint4-strict-scheduling.md) supersedes the historical out-of-hours warning/override in the Sprint 2 architecture and UML sequence 2.

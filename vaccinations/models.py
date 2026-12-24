@@ -30,6 +30,7 @@ class Vaccination(models.Model):
     reminder_state = models.CharField(
         max_length=12, blank=True, default="", choices=REMINDER_STATES
     )
+    reminder_read_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     @property

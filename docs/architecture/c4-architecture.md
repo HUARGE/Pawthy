@@ -1,5 +1,7 @@
 # Pawthy — C4 Architecture (Sprint 2, 20 November SRS Reconciliation)
 
+> **24 December Sprint 4 candidate:** see [final integration architecture](sprint4-final-integration.md), [backend/frontend handoff](sprint4-backend-handoff.md) and [defense notes](sprint4-defense-preparation.md). This historical design is not the final implementation.
+
 > **Sprint 4 update (17 December 2026 PO decision):** The historical out-of-hours override below is superseded. See the [Sprint 4 strict scheduling and current component/sequence model](sprint4-calendar-as-built.md). The original Sprint 2 material is retained for traceability.
 
 > **Owner:** Efe, Software Architect · **Status:** DESIGN PROPOSAL / peer review required · **Date:** 20 November 2026.  

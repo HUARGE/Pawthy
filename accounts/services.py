@@ -50,7 +50,9 @@ def create_owner(*, full_name, phone_number, email=""):
     raise RuntimeError("Could not create owner account.")
 
 
+@transaction.atomic
 def reset_temporary_password(user):
+    user = User.objects.select_for_update().get(pk=user.pk)
     temporary_password = generate_temporary_password()
     user.set_password(temporary_password)
     user.must_change_password = True
@@ -59,12 +61,13 @@ def reset_temporary_password(user):
     return temporary_password
 
 
-def authenticate_user(*, owner_id=None, email=None, password):
+def authenticate_user(*, owner_id=None, email=None, password, lock=False):
     """Owners sign in with Owner ID, the veterinarian with email."""
+    users = User.objects.select_for_update() if lock else User.objects
     if owner_id:
-        user = User.objects.filter(owner_id__iexact=owner_id, role=User.Role.OWNER).first()
+        user = users.filter(owner_id__iexact=owner_id, role=User.Role.OWNER).first()
     else:
-        user = User.objects.filter(email__iexact=email, role=User.Role.VET).first()
+        user = users.filter(email__iexact=email, role=User.Role.VET).first()
     if user is None:
         make_password(password)  # keep timing similar for unknown accounts
         return None
@@ -73,6 +76,8 @@ def authenticate_user(*, owner_id=None, email=None, password):
     return user
 
 
+@transaction.atomic
 def issue_token(user):
+    User.objects.select_for_update().get(pk=user.pk)
     Token.objects.filter(user=user).delete()
     return Token.objects.create(user=user)

@@ -1,5 +1,7 @@
 # Pawthy — Architecture / SRS / OpenAPI Alignment (Sprint 2)
 
+> **24 December candidate:** see [Sprint 4 final integration architecture](sprint4-final-integration.md) and [backend handoff](sprint4-backend-handoff.md). This historical discrepancy ledger is preserved.
+
 > **Sprint 4 update (17 December 2026 PO decision):** The historical out-of-hours override below is superseded. See the [Sprint 4 strict scheduling and current component/sequence model](sprint4-calendar-as-built.md). The original Sprint 2 material is retained for traceability.
 
 > **Architect:** Efe · **Review date:** 20 November 2026 · **Status:** Requirements-to-design cross-check completed; **API contract alignment, implementation and test execution are NOT complete**.  

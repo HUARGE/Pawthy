@@ -1,3 +1,5 @@
+> **24 December Sprint 4 candidate:** see [updated component, logical model, sequence and state diagrams](../architecture/sprint4-final-integration.md). Prior diagrams are historical unless explicitly reconciled.
+
 # Pawthy — UML Design Diagrams (Sprint 2 SRS Reconciliation)
 
 > **Sprint 4 update (17 December 2026 PO decision):** The historical out-of-hours override below is superseded. See the [Sprint 4 strict scheduling and current component/sequence model](../architecture/sprint4-calendar-as-built.md). The original Sprint 2 material is retained for traceability.

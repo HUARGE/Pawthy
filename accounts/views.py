@@ -3,6 +3,7 @@ import hashlib
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Q
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -78,6 +79,7 @@ class LoginView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @transaction.atomic
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -91,7 +93,7 @@ class LoginView(APIView):
             raise Throttled(wait=settings.LOGIN_LOCK_SECONDS)
 
         user = authenticate_user(
-            owner_id=owner_id, email=email, password=data["password"]
+            owner_id=owner_id, email=email, password=data["password"], lock=True
         )
         if user is None:
             cache.set(key, failures + 1, settings.LOGIN_LOCK_SECONDS)
@@ -113,14 +115,22 @@ class LogoutView(APIView):
     permission_classes = [IsAuthenticated]  # allowed with a temporary password
 
     def post(self, request):
-        Token.objects.filter(user=request.user).delete()
+        # A delayed logout request may have authenticated before a newer login.
+        # Revoke only the credential actually presented, never its replacement.
+        if request.auth is not None:
+            Token.objects.filter(pk=request.auth.pk, user=request.user).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class ChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]  # allowed with a temporary password
 
+    @transaction.atomic
     def post(self, request):
+        user = User.objects.select_for_update().get(pk=request.user.pk)
+        if request.auth is not None and not Token.objects.filter(pk=request.auth.pk, user=user).exists():
+            raise AuthenticationFailed()
+        request.user = user
         serializer = ChangePasswordSerializer(
             data=request.data, context={"request": request}
         )

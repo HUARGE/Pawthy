@@ -1,8 +1,11 @@
 from django.urls import path
 
 from .views import ClinicContactView
+from .notices import NoticeDetailView, NoticeListView
 
 urlpatterns = [
+    path("me/appointment-notifications", NoticeListView.as_view()),
+    path("me/appointment-notifications/<str:notice_id>", NoticeDetailView.as_view()),
     path("clinic/contact", ClinicContactView.as_view()),
 ]
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Pawthy — Pet Health Portal API
-  version: 0.7.0-sprint3-draft.1
+  version: 0.8.0-sprint4-draft.1
   description: 'Draft API-first contract for Pawthy. Single clinic and one veterinarian/administrator. Revised US-11
     and US-12: the veterinarian configures recurring weekly working hours, exceptional blocked periods, clinic contact
     information, and manually records appointments arranged by telephone or in person. Pet owners can only view
@@ -10,13 +10,14 @@ info:
     more pets. Cancelled appointments remain in history but no longer occupy calendar time. The calendar combines
     working hours, blocked periods and non-cancelled appointments. Sprint 4 PO decision (2026-12-17):
     new/rescheduled appointments must fit weekly working hours; no unavailable-time override or AVAILABLE block extension. All times are Europe/Istanbul, represented
-    as ISO 8601 timestamps with offsets. No billing, external SMS/email or automated diagnosis. These are proposed
-    contracts, not implemented endpoints.
+    as ISO 8601 timestamps with offsets. No billing, external SMS/email or automated diagnosis. This describes the
+    candidate API contract, not a final integrated release; implementation evidence and outstanding validation
+    are documented in the Sprint 4 candidate verification and backend handoff.
 
 
     Conventions: Bearer token authentication unless an operation specifies security: []. x-roles lists authorized
-    roles. Unauthorized role -> 403; another owner''s private resource -> 404. List operations use items/next_cursor
-    and limit/cursor. Validation errors use application/problem+json. The veterinarian must not publish owner identities
+    roles. Unauthorized role -> 403; another owner''s private resource -> 404. Paginated list operations use items/next_cursor
+    and limit/cursor; catalogue and personal gallery lists use arrays as specified. Validation errors use application/problem+json. The veterinarian must not publish owner identities
     or visit details in the public availability response.
 
 
@@ -24,7 +25,7 @@ info:
     and decision operation; added recurring weekly schedule, blocked periods, public availability, veterinary manual
     appointment creation and edits, explicit ends_at and minimum 10-minute duration. Preserved unrelated endpoints.
     Appointment notifications were removed in v0.6.0. Sprint 4 PO scope reinstates durable in-app notices for
-    appointment time changes/cancellations (S4-10); route and read-state contract remain pending implementation review.
+    appointment changes/cancellations (S4-10); the candidate uses owner-scoped persisted notices and idempotent read acknowledgement.
 
 
     Changes v0.6.1: removed the pet-owner symptom/diary entry feature (US-05), including symptom catalogue, observation
@@ -53,10 +54,12 @@ info:
     gate. Pet identity requires life stage, birth-date accuracy and microchip status. Diary entries distinguish
     observation and creation timestamps. Owner medical history is read-only and excludes soft-deleted records. Existing
     non-P0 operations remain part of the contract; this version does not certify their revised SRS alignment or
-    implementation.'
+    implementation.
+
+    Sprint 4 candidate additions: private pet notes and media, owner archive, clinical record soft deletion and restoration, owner-scoped notice history, saved theme and tutorial status, self-service phone and derived exact birthday. New route and payload choices remain subject to team review; this contract does not assert final PO acceptance. Photo content needs the Bearer header and uses private no-store caching. Single active token per account is retained; a delayed logout revokes only its presented token.'
 servers:
 - url: /api/v1
-  description: Proposed Django API prefix (subject to team confirmation)
+  description: Django REST API v1 prefix
 tags:
 - name: Authentication
 - name: Owner Accounts
@@ -292,7 +295,7 @@ paths:
         schema:
           type: boolean
           default: false
-        description: Include pets the owner archived.
+        description: Include pets the owner archived (owner view). Veterinarians retain access to these pets independently of personal archive visibility.
       - name: clinical_status
         in: query
         required: false
@@ -383,7 +386,7 @@ paths:
         schema:
           type: boolean
           default: false
-        description: Include pets the owner archived.
+        description: Include pets the owner archived (owner view). Veterinarians retain access to these pets independently of personal archive visibility.
       - $ref: '#/components/parameters/Limit'
       - $ref: '#/components/parameters/Cursor'
       responses:
@@ -613,6 +616,7 @@ paths:
       - Pets
       operationId: uploadPersonalPetPhoto
       summary: Owner uploads a personal pet photo
+      description: Authenticated multipart image only; JPEG, PNG or WebP still image, max 5 MiB and 16 MP. Normalized to JPEG without metadata.
       x-roles:
       - PET_OWNER
       x-user-stories:
@@ -630,6 +634,7 @@ paths:
           multipart/form-data:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 image:
                   type: string
@@ -652,6 +657,42 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
   /pets/{petId}/photos/{photoId}:
+    get:
+      tags:
+      - Pets
+      operationId: downloadPersonalPetPhoto
+      summary: Read authorized private image content
+      x-roles:
+      - PET_OWNER
+      x-user-stories:
+      - US-04
+      description: Bearer authentication required; Cache-Control private, no-store. Do not embed an unauthenticated
+        URL in an img tag.
+      parameters:
+      - name: petId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Private normalized JPEG
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     delete:
       tags:
       - Pets
@@ -683,11 +724,66 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
   /pets/{petId}/clinical-photo:
+    delete:
+      tags:
+      - Pets
+      operationId: removeClinicalPetPhoto
+      summary: Remove official pet photo
+      x-roles:
+      - VETERINARIAN
+      x-user-stories:
+      - US-04
+      parameters:
+      - name: petId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Photo removed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    get:
+      tags:
+      - Pets
+      operationId: downloadClinicalPetPhoto
+      summary: Read authorized official pet photo
+      x-roles:
+      - PET_OWNER
+      - VETERINARIAN
+      x-user-stories:
+      - US-04
+      parameters:
+      - name: petId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Official normalized JPEG
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     put:
       tags:
       - Pets
       operationId: uploadClinicalPetPhoto
       summary: Veterinarian uploads or replaces the clinical identification photo
+      description: Authenticated multipart image only; JPEG, PNG or WebP still image, max 5 MiB and 16 MP. Normalized to JPEG without metadata.
       x-roles:
       - VETERINARIAN
       x-user-stories:
@@ -705,6 +801,7 @@ paths:
           multipart/form-data:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 image:
                   type: string
@@ -1041,6 +1138,37 @@ paths:
         associations, and allow multiple records for the same pet on the same date. Owners cannot create, edit or
         delete official clinical records.
   /pets/{petId}/medical-records/{recordId}:
+    delete:
+      tags:
+      - Medical Records
+      operationId: softDeleteMedicalRecord
+      summary: Recoverably delete clinical record
+      x-roles:
+      - VETERINARIAN
+      x-user-stories:
+      - US-07
+      description: Client confirmation required before invoking DELETE. Idempotent; deletion actor and time retained;
+        no cascade.
+      parameters:
+      - name: petId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Record hidden from ordinary retrieval
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     patch:
       tags:
       - Medical Records
@@ -1242,7 +1370,7 @@ paths:
       summary: List in-app vaccination reminders visible to current role
       description: 'Default: active reminders only (UPCOMING, DUE_TODAY, OVERDUE), visible from 7 days before
         the veterinarian-entered due date. COMPLETED (replaced by a linked vaccination) and DISCONTINUED (pet
-        deceased, or next_due_date cleared) appear only when requested with status.'
+        deceased, or next_due_date cleared) appear only when requested with status. Owner archive suppresses active reminders without deleting history or changing veterinarian visibility.'
       x-roles:
       - PET_OWNER
       - VETERINARIAN
@@ -2039,6 +2167,257 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /me/contact:
+    patch:
+      tags:
+      - Owner Accounts
+      operationId: updateMyPhone
+      summary: Update the authenticated owner phone
+      x-roles:
+      - PET_OWNER
+      x-user-stories:
+      - US-04
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnerPhone'
+      responses:
+        '200':
+          description: Phone saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerPhone'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /me/guided-tour:
+    get:
+      tags:
+      - Preferences
+      operationId: getTutorialStatus
+      summary: Read account-backed first-login tutorial status
+      x-roles:
+      - PET_OWNER
+      x-user-stories:
+      - US-14
+      responses:
+        '200':
+          description: Current tutorial status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TutorialStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      tags:
+      - Preferences
+      operationId: finishTutorial
+      summary: Record first completed or skipped tutorial state
+      x-roles:
+      - PET_OWNER
+      x-user-stories:
+      - US-14
+      description: First terminal state wins; Help replay never resets it. First-login password gate applies.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TutorialDecision'
+      responses:
+        '200':
+          description: Persisted terminal status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TutorialStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /me/appointment-notifications:
+    get:
+      tags:
+      - Appointments
+      operationId: listAppointmentNotices
+      summary: List private in-app appointment notices newest first
+      x-roles:
+      - PET_OWNER
+      x-user-stories:
+      - US-12
+      description: No public/veterinarian read, no external delivery. Notices are persisted within the successful
+        appointment mutation; no notice for failed or no-op edits or top-level veterinarian-only notes.
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Owner notice history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentNoticeList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /me/appointment-notifications/{noticeId}:
+    patch:
+      tags:
+      - Appointments
+      operationId: acknowledgeAppointmentNotice
+      summary: Acknowledge one own appointment notice
+      x-roles:
+      - PET_OWNER
+      x-user-stories:
+      - US-12
+      description: Idempotent acknowledgement; no un-read transition or other-owner access.
+      parameters:
+      - name: noticeId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeAcknowledgement'
+      responses:
+        '200':
+          description: Notice with stable read timestamp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentNotice'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /pets/{petId}/medical-records/deleted:
+    get:
+      tags:
+      - Medical Records
+      operationId: listDeletedMedicalRecords
+      summary: List recoverable clinical records for veterinarian
+      x-roles:
+      - VETERINARIAN
+      x-user-stories:
+      - US-07
+      parameters:
+      - name: petId
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Deleted records, newest deletion first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletedMedicalRecordList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pets/{petId}/medical-records/{recordId}/restore:
+    post:
+      tags:
+      - Medical Records
+      operationId: restoreMedicalRecord
+      summary: Restore a logically deleted clinical record
+      x-roles:
+      - VETERINARIAN
+      x-user-stories:
+      - US-07
+      description: Idempotent restoration. Actor and timestamp retained in the lifecycle event log. No diary,
+        vaccination or appointment cascade.
+      parameters:
+      - name: petId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Restored record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MedicalRecord'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /vaccination-reminders/{reminderId}/read:
+    patch:
+      tags:
+      - Reminders
+      operationId: acknowledgeVaccinationReminder
+      summary: Mark own vaccination reminder as read without completing it
+      description: Idempotent; does not change medical status. A new/reactivated due
+        date resets acknowledgement.
+      x-roles:
+      - PET_OWNER
+      x-user-stories:
+      - US-10
+      parameters:
+      - name: reminderId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoticeAcknowledgement'
+      responses:
+        '200':
+          description: Reminder and acknowledgement timestamp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VaccinationReminder'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
 components:
   securitySchemes:
     bearerAuth:
@@ -2050,6 +2429,132 @@ components:
         access protected operations (403 PASSWORD_CHANGE_REQUIRED). Enforce token invalidation server-side after password
         change or logout.
   schemas:
+    OwnerPhone:
+      type: object
+      required:
+      - phone_number
+      additionalProperties: false
+      properties:
+        phone_number:
+          type: string
+          description: 7–15 digits; optional +; accepted spaces/dashes/parentheses normalized.
+    TutorialStatus:
+      type: object
+      required:
+      - status
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - NOT_STARTED
+          - COMPLETED
+          - SKIPPED
+    TutorialDecision:
+      type: object
+      required:
+      - status
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - COMPLETED
+          - SKIPPED
+    AppointmentNotice:
+      type: object
+      required:
+      - id
+      - appointment_id
+      - kind
+      - starts_at
+      - ends_at
+      - status
+      - created_at
+      - read_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointment_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - UPDATED
+          - CANCELLED
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - CONFIRMED
+          - CANCELLED
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    AppointmentNoticeList:
+      type: object
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppointmentNotice'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+    NoticeAcknowledgement:
+      type: object
+      required:
+      - read
+      additionalProperties: false
+      properties:
+        read:
+          type: boolean
+          const: true
+    DeletedMedicalRecord:
+      allOf:
+      - $ref: '#/components/schemas/MedicalRecord'
+      - type: object
+        required:
+        - deleted_at
+        - deleted_by_id
+        properties:
+          deleted_at:
+            type: string
+            format: date-time
+          deleted_by_id:
+            type:
+            - string
+            - 'null'
+    DeletedMedicalRecordList:
+      type: object
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeletedMedicalRecord'
+        next_cursor:
+          type:
+          - string
+          - 'null'
     LoginRequest:
       oneOf:
       - $ref: '#/components/schemas/OwnerLoginRequest'
@@ -2446,6 +2951,10 @@ components:
           minLength: 1
           pattern: \S
           description: Required when microchip_status is YES; omitted when NO.
+        birthday_today:
+          type: boolean
+          readOnly: true
+          description: True only for an exact birthday today in clinic local time, active and not owner-archived. Estimated/unknown dates are never treated as exact birthdays.
         clinical_photo_url:
           type: string
           format: uri
@@ -2539,6 +3048,10 @@ components:
         personal_notes:
           type: string
           description: Owner-only notes. Not returned to the veterinarian.
+          maxLength: 10000
+      required:
+      - personal_notes
+      additionalProperties: false
     PetArchiveRequest:
       type: object
       properties:
@@ -3077,6 +3590,10 @@ components:
         due_date:
           type: string
           format: date
+        read_at:
+          type: [string, 'null']
+          format: date-time
+          description: Current owner read acknowledgment, omitted in veterinarian responses; independent of completion.
         status:
           type: string
           enum:

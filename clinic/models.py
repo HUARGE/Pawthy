@@ -48,3 +48,19 @@ class AppointmentPet(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["appointment", "pet"], name="unique_appointment_pet")]
+
+
+class AppointmentNotice(models.Model):
+    """Persistent owner-only history of committed, owner-visible appointment changes."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    appointment = models.ForeignKey(Appointment, on_delete=models.PROTECT, related_name="notices")
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="appointment_notices")
+    kind = models.CharField(max_length=9, choices=(("UPDATED", "Updated"), ("CANCELLED", "Cancelled")))
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    status = models.CharField(max_length=9)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["owner", "-created_at", "-id"])]

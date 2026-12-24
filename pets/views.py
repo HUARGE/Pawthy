@@ -3,7 +3,8 @@ from datetime import date, datetime, time, timedelta
 
 from django.core import signing
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import Q, Exists, OuterRef
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ParseError
 from rest_framework.permissions import IsAuthenticated
@@ -14,7 +15,7 @@ from accounts.models import User
 from accounts.permissions import PasswordChangeNotRequired
 from accounts.views import _parse_limit
 from .catalogues import CLINIC_TZ, SPECIES, SYMPTOMS
-from .models import MedicalRecord, Observation, Pet
+from .models import ClinicalPhoto, MedicalRecord, Observation, Pet
 from .permissions import PetAccessPermission
 from .statistics import aggregate_observations
 from .serializers import (MedicalRecordInputSerializer, MedicalRecordSerializer, ObservationSerializer, PetSerializer,
@@ -22,7 +23,7 @@ from .serializers import (MedicalRecordInputSerializer, MedicalRecordSerializer,
 
 
 def accessible_pets(user):
-    qs = Pet.objects.select_related("owner")
+    qs = Pet.objects.select_related("owner").annotate(has_clinical_photo=Exists(ClinicalPhoto.objects.filter(pet_id=OuterRef("pk"))))
     if user.role == User.Role.VET:
         return qs
     return qs.filter(owner=user)
@@ -50,7 +51,7 @@ def filter_pets(qs, request, allow_status=False):
     archived = request.query_params.get("include_archived", "false").lower()
     if archived not in ("true", "false"):
         raise ParseError("include_archived must be true or false.")
-    if archived == "false":
+    if archived == "false" and request.user.role == User.Role.OWNER:
         qs = qs.filter(archived_by_owner=False)
     if allow_status and "clinical_status" in request.query_params:
         value = request.query_params["clinical_status"]
@@ -86,7 +87,7 @@ def page(qs, request, serializer, sort_field=None):
         last = items[-1]
         position = getattr(last, sort_field).isoformat() if sort_field else None
         cursor = signing.dumps([str(last.pk), position], salt=salt)
-    return Response({"items": serializer(items, many=True).data, "next_cursor": cursor})
+    return Response({"items": serializer(items, many=True, context={"request": request}).data, "next_cursor": cursor})
 
 
 def filter_observations(qs, request):
@@ -135,7 +136,7 @@ class OwnerPetsView(ProtectedView):
 
     def post(self, request, owner_id):
         owner = get_owner(owner_id)
-        serializer = PetSerializer(data=request.data)
+        serializer = PetSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save(owner=owner)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -145,12 +146,14 @@ class PetDetailView(ProtectedView):
     write_roles = (User.Role.VET,)
 
     def get(self, request, pet_id):
-        return Response(PetSerializer(get_pet(request.user, pet_id)).data)
+        return Response(PetSerializer(get_pet(request.user, pet_id), context={"request": request}).data)
 
 
+    @transaction.atomic
     def patch(self, request, pet_id):
-        pet = get_pet(request.user, pet_id)
-        serializer = VetPetUpdateSerializer(pet, data=request.data, partial=True)
+        authorized = get_pet(request.user, pet_id)
+        pet = Pet.objects.select_for_update().get(pk=authorized.pk)
+        serializer = VetPetUpdateSerializer(pet, data=request.data, partial=True, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
@@ -257,13 +260,14 @@ class MedicalRecordListView(ProtectedView):
 class MedicalRecordDetailView(ProtectedView):
     write_roles = (User.Role.VET,)
 
+    @transaction.atomic
     def patch(self, request, pet_id, record_id):
         pet = get_pet(request.user, pet_id)
         try:
             key = uuid.UUID(str(record_id))
         except (TypeError, ValueError, AttributeError):
             raise NotFound()
-        record = MedicalRecord.objects.filter(
+        record = MedicalRecord.objects.select_for_update().filter(
             pk=key, pet=pet, deleted_at__isnull=True
         ).first()
         if record is None:
@@ -272,3 +276,7 @@ class MedicalRecordDetailView(ProtectedView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(MedicalRecordSerializer(record).data)
+
+    def delete(self, request, pet_id, record_id):
+        from .lifecycle import soft_delete_record
+        return soft_delete_record(request, pet_id, record_id)
