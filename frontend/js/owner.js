@@ -1,14 +1,35 @@
+
+import { initOwnerTheme } from "./owner-preferences.js";
+import {
+  initOwnerNotifications,
+  refreshOwnerNotifications
+} from "./owner-notifications.js";
+
+import { loadPrivatePet, clearPrivatePet } from "./owner-private.js";
 import { apiFetch } from "./api.js";
-import { requireRole, logout, initTheme } from "./auth.js";
+import { requireRole, logout } from "./auth.js";
 
 const session = requireRole("PET_OWNER");
-initTheme("theme-toggle");
+// Owner backend preference integration
+if (session) {
+  void initOwnerTheme(message => showAlert(message));
+}
 
 if (session?.user?.full_name) {
   document.getElementById("owner-name-label").textContent = session.user.full_name;
 }
 
-document.getElementById("logout-btn").addEventListener("click", logout);
+document.getElementById("logout-btn").addEventListener("click", () => {
+  const currentOwner = sessionStorage.getItem("pawthy_owner_id");
+
+  if (currentOwner) {
+    sessionStorage.removeItem(
+      `pawthy_active_tab_${currentOwner}`
+    );
+  }
+
+  void logout();
+});
 
 const alertBox = document.getElementById("dash-alert");
 let pets = [];
@@ -117,7 +138,7 @@ document.getElementById("obs-cancel-edit-btn").textContent =
     await loadAllSelectedPetData();
 
 
-document.querySelector('[data-tab="tab-journal"]')?.click();
+
 
 showAlert(
   "Your unsaved health entry has been restored.",
@@ -272,18 +293,74 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
+
+// Pet birthday celebration
+let birthdayDismissed = false;
+
+function renderPetBirthday(petList) {
+  const banner = document.getElementById("pet-birthday-banner");
+  const title = document.getElementById("pet-birthday-title");
+
+  if (!banner || !title) return;
+
+  const today = new Date();
+
+  const birthdayPets = petList.filter(pet => {
+    if (
+      pet.archived_by_owner ||
+      pet.clinical_status !== "ACTIVE" ||
+      !pet.date_of_birth
+    ) return false;
+
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(
+      pet.date_of_birth
+    );
+
+    if (!match) return false;
+
+    return (
+      Number(match[1]) <= today.getFullYear() &&
+      Number(match[2]) === today.getMonth() + 1 &&
+      Number(match[3]) === today.getDate()
+    );
+  });
+
+  if (!birthdayPets.length || birthdayDismissed) {
+    banner.classList.add("hidden");
+    return;
+  }
+
+  const names = new Intl.ListFormat("en", {
+    style: "long",
+    type: "conjunction"
+  }).format(birthdayPets.map(pet => pet.name));
+
+  title.textContent = `Happy Birthday, ${names}!`;
+  banner.classList.remove("hidden");
+}
+
+document.getElementById("birthday-close-btn")
+  ?.addEventListener("click", () => {
+    birthdayDismissed = true;
+
+    document.getElementById("pet-birthday-banner")
+      .classList.add("hidden");
+  });
+
 async function loadPets() {
   const includeArchived = document.getElementById("include-archived-toggle").checked;
   const pillsContainer = document.getElementById("pet-pills");
 
   try {
     pets = await allItems(`/pets?include_archived=${includeArchived}`);
+    renderPetBirthday(pets);
 
     if (pets.length === 0) {
       pillsContainer.innerHTML = "";
       document.getElementById("no-pet-msg").classList.remove("hidden");
       document.getElementById("pet-profile-content").classList.add("hidden");
       selectedPet = null;
+      clearPrivatePet();
 
       document.getElementById("owner-care-summary")
         ?.classList.add("hidden");
@@ -312,6 +389,7 @@ selectedPet = pets.find(
     await loadAllSelectedPetData();
   } catch (err) {
     pillsContainer.innerHTML = "";
+    clearPrivatePet();
     document.getElementById("pet-profile-content").classList.add("hidden");
     showAlert(err?.detail || "Could not load your pets from the server.");
   }
@@ -412,6 +490,7 @@ async function loadAllSelectedPetData() {
 }
   renderPetProfile();
   await Promise.all([
+    loadPrivatePet(selectedPet.id),
     loadObservations(),
     loadMedicalRecords(),
     loadVaccinations(),
@@ -461,8 +540,8 @@ function renderPetProfile() {
   document.getElementById("pet-microchip").textContent =
     p.microchip_status === "YES" ? p.microchip_number || "Yes" : "No";
 
-  document.getElementById("toggle-archive-btn").disabled = true;
-  document.getElementById("toggle-archive-btn").title = "Not available in this sprint";
+  document.getElementById("toggle-archive-btn").disabled = false;
+  document.getElementById("toggle-archive-btn").removeAttribute("title");
   document.getElementById("toggle-archive-btn").textContent = isArchived
     ? "Restore Pet from Archive"
     : "Archive Pet";
@@ -471,6 +550,7 @@ function renderPetProfile() {
 document.getElementById("toggle-archive-btn").addEventListener("click", async () => {
   if (!selectedPet) return;
   const isArchived = selectedPet.archived_by_owner;
+  if (!isArchived && !window.confirm("Archive this pet? You can restore it later.")) return;
   const willHidePet =
   !isArchived &&
   !document.getElementById("include-archived-toggle").checked;
@@ -491,6 +571,7 @@ if (willHidePet && draftKey && sessionStorage.getItem(draftKey)) {
 }
     showAlert(isArchived ? "Pet restored." : "Pet archived.", "success");
     await loadPets();
+    void refreshOwnerNotifications();
   } catch (err) {
     showAlert(err?.detail || "Could not update archive status.");
   }
@@ -1451,11 +1532,7 @@ async function loadAppointments() {
   }
 }
 
-for (const formId of ["personal-details-form", "photo-upload-form"]) {
-  const form = document.getElementById(formId);
-  for (const control of form.elements) control.disabled = true;
 
-}
 setDefaultObservedAt();
 await Promise.all([loadSymptoms(), loadPets(), loadAppointments()]);
 const savedTab = activeTabKey
@@ -1472,9 +1549,7 @@ if (savedTab) {
 await restoreObservationDraft();
 // First Login Owner Tutorial
 
-const tourKey = ownerId
-  ? `pawthy_owner_tour_${ownerId}`
-  : null;
+
 
 const tourDialog = document.getElementById("owner-tour-dialog");
 
@@ -1515,6 +1590,150 @@ let currentTourStep = 0;
 let isTourReplay = false;
 let previousTourTab = null;
 
+// Contextual guided tour
+
+let highlightedTourTarget = null;
+
+const tourArrow = document.createElement("div");
+
+tourArrow.className = "tour-pointer-arrow hidden";
+tourArrow.setAttribute("aria-hidden", "true");
+
+document.body.appendChild(tourArrow);
+
+function positionOwnerTour() {
+  if (!tourDialog.open || !highlightedTourTarget) return;
+
+  const target = highlightedTourTarget.getBoundingClientRect();
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+
+  const gap = 14;
+  const margin = 16;
+
+  const width = Math.min(350, viewportWidth - margin * 2);
+
+  tourDialog.style.width = `${width}px`;
+  tourDialog.style.maxHeight = `${viewportHeight - margin * 2}px`;
+
+  const height = tourDialog.offsetHeight;
+
+  let left = target.left;
+
+  left = Math.max(
+    margin,
+    Math.min(left, viewportWidth - width - margin)
+  );
+
+  const below = viewportHeight - target.bottom - gap - margin;
+  const above = target.top - gap - margin;
+
+  let top;
+  let arrowTop;
+
+  if (below >= height || below >= above) {
+    top = target.bottom + gap;
+
+    tourDialog.style.maxHeight =
+      `${Math.max(120, below)}px`;
+
+    arrowTop = top;
+  } else {
+    const availableHeight = Math.max(120, above);
+
+    tourDialog.style.maxHeight = `${availableHeight}px`;
+
+    top = target.top - gap - tourDialog.offsetHeight;
+    arrowTop = top + tourDialog.offsetHeight;
+  }
+
+  top = Math.max(
+    margin,
+    Math.min(top, viewportHeight - tourDialog.offsetHeight - margin)
+  );
+
+  tourDialog.style.left = `${left}px`;
+  tourDialog.style.top = `${top}px`;
+
+  const targetCenter = target.left + target.width / 2;
+
+  const arrowLeft = Math.max(
+    left + 18,
+    Math.min(targetCenter, left + width - 18)
+  );
+
+  const targetVisible =
+    target.bottom > 0 &&
+    target.top < viewportHeight;
+
+  tourArrow.classList.toggle("hidden", !targetVisible);
+
+  tourArrow.style.left = `${arrowLeft}px`;
+  tourArrow.style.top = `${arrowTop}px`;
+}
+
+function highlightTourTarget(tabId) {
+  highlightedTourTarget?.classList.remove("tour-highlight");
+
+  highlightedTourTarget = document.querySelector(
+    `[data-tab="${tabId}"]`
+  );
+
+  if (!highlightedTourTarget) return;
+
+  highlightedTourTarget.classList.add("tour-highlight");
+
+  highlightedTourTarget.scrollIntoView({
+    behavior: "auto",
+    block: "center",
+    inline: "nearest"
+  });
+
+  requestAnimationFrame(positionOwnerTour);
+}
+
+function clearTourHighlight() {
+  highlightedTourTarget?.classList.remove("tour-highlight");
+
+  highlightedTourTarget = null;
+
+  tourArrow.classList.add("hidden");
+}
+
+window.addEventListener("resize", positionOwnerTour);
+
+window.addEventListener("scroll", positionOwnerTour, {
+  passive: true
+});
+
+tourDialog.addEventListener("close", () => {
+  if (!tourDialog.open) clearTourHighlight();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && tourDialog.open) {
+    event.preventDefault();
+    finishOwnerTour("SKIPPED");
+  }
+});
+
+document.querySelectorAll(".tab-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    if (!tourDialog.open) return;
+
+    const index = tourSteps.findIndex(
+      step => step.tab === button.dataset.tab
+    );
+
+    if (index !== -1 && index !== currentTourStep) {
+      currentTourStep = index;
+      renderTourStep();
+    }
+  });
+});
+
+
+
 function renderTourStep() {
   const step = tourSteps[currentTourStep];
 
@@ -1541,6 +1760,7 @@ function renderTourStep() {
   document.querySelector(
     `[data-tab="${step.tab}"]`
   )?.click();
+  highlightTourTarget(step.tab);
 }
 
 function openOwnerTour(replay = false) {
@@ -1554,15 +1774,52 @@ function openOwnerTour(replay = false) {
   currentTourStep = 0;
 
   renderTourStep();
-  tourDialog.showModal();
+  tourDialog.show();
+  positionOwnerTour();
+  requestAnimationFrame(positionOwnerTour);
+  document.getElementById("tour-next")
+    .focus({ preventScroll: true });
 }
 
-function finishOwnerTour(status) {
-  if (tourKey && !isTourReplay) {
+let savingTour = false;
+
+async function finishOwnerTour(status) {
+  if (savingTour) return;
+
+  const statusElement = document.getElementById("tour-save-status");
+
+  if (!isTourReplay) {
+    savingTour = true;
+
+    const buttons = [
+      document.getElementById("tour-next"),
+      document.getElementById("tour-back"),
+      document.getElementById("tour-skip")
+    ];
+
+    buttons.forEach(button => button.disabled = true);
+
+    statusElement.textContent = "Saving...";
+
     try {
-      localStorage.setItem(tourKey, status);
+      await apiFetch("/me/guided-tour", {
+        method: "PATCH",
+        body: { status }
+      });
+
+      statusElement.textContent = "";
     } catch {
-      // The tutorial remains usable when storage is unavailable.
+      statusElement.textContent =
+        "Could not save progress. Please try again.";
+
+      return;
+    } finally {
+      savingTour = false;
+
+      buttons.forEach(button => button.disabled = false);
+
+      document.getElementById("tour-back").disabled =
+        currentTourStep === 0;
     }
   }
 
@@ -1608,10 +1865,29 @@ tourDialog.addEventListener("cancel", (e) => {
   finishOwnerTour("SKIPPED");
 });
 
-if (
-  session &&
-  tourKey &&
-  localStorage.getItem(tourKey) === "NOT_STARTED"
-) {
-  openOwnerTour();
+
+async function loadOwnerTourStatus() {
+  if (!session) return;
+
+  const help = document.getElementById("owner-help-btn");
+
+  help.disabled = true;
+
+  try {
+    const data = await apiFetch("/me/guided-tour");
+
+    if (data.status === "NOT_STARTED") {
+      openOwnerTour();
+    }
+  } catch {
+    showAlert("Could not load the saved tutorial status.");
+  } finally {
+    help.disabled = false;
+  }
 }
+
+if (session) {
+  initOwnerNotifications();
+  void loadOwnerTourStatus();
+}
+

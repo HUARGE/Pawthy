@@ -251,6 +251,32 @@ if (
     const saveOwner = document.getElementById("saveOwnerButton");
     const createError = document.getElementById("createOwnerError");
 
+    // English validation for the Create Pet Owner form
+    const ownerFields = [
+        ["ownerFullName", "Please enter the owner's full name."],
+        ["ownerPhone", "Please enter a phone number."],
+        ["ownerEmail", "Please enter a valid email address."]
+    ];
+
+    ownerFields.forEach(([id, message]) => {
+        const input = document.getElementById(id);
+
+        input.addEventListener("input", () => {
+            input.setCustomValidity("");
+        });
+
+        input.addEventListener("invalid", () => {
+            input.setCustomValidity(message);
+        });
+    });
+
+    createForm.addEventListener("reset", () => {
+        ownerFields.forEach(([id]) => {
+            document.getElementById(id).setCustomValidity("");
+        });
+    });
+
+
     let nextCursor = null;
     let searchTimer;
     let requestNumber = 0;

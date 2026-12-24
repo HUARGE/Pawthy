@@ -1,4 +1,4 @@
-﻿export const API_BASE_URL =
+export const API_BASE_URL =
   ["8000", "8001"].includes(window.location.port)
     ? "/api/v1"
     : "http://127.0.0.1:8000/api/v1";
@@ -16,7 +16,8 @@ export async function apiFetch(endpoint, options = {}) {
     method = "GET",
     body = null,
     auth = true,
-    headers = {}
+    headers = {},
+    responseType = "json"
   } = options;
 
   const requestToken = auth ? getToken() : null;
@@ -43,6 +44,10 @@ export async function apiFetch(endpoint, options = {}) {
   });
 
   if (response.status === 204) return null;
+
+  if (response.ok && responseType === "blob") {
+    return await response.blob();
+  }
 
   let data = null;
 

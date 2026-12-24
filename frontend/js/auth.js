@@ -33,6 +33,12 @@ export async function loginOwner(ownerId, password) {
 
   sessionStorage.setItem("pawthy_owner_id", ownerId.trim());
 
+  // Start on Pet Profile after a new sign-in.
+  sessionStorage.removeItem(
+    `pawthy_active_tab_${ownerId.trim()}`
+  );
+
+
   // First login tutorial eligibility
   if (data.must_change_password) {
     sessionStorage.setItem("pawthy_owner_tour_eligible", "1");
