@@ -26,7 +26,69 @@
   <main class="container">
     <div id="dash-alert" class="alert"></div>
 
-    <section class="pet-selector-bar">
+    <section id="pet-birthday-banner"
+             class="birthday-banner hidden"
+             aria-live="polite">
+
+        <div class="birthday-icon" aria-hidden="true">
+            &#127874;
+        </div>
+
+        <div class="birthday-content">
+            <h3 id="pet-birthday-title"></h3>
+
+            <p>Wishing your furry friend a wonderful day full of love, treats and happy moments!</p>
+
+            <small>With love, the Pawthy team &#128062;</small>
+        </div>
+
+        <button type="button"
+                id="birthday-close-btn"
+                class="birthday-close"
+                aria-label="Dismiss birthday message">
+            &times;
+        </button>
+
+    </section>
+
+
+    
+
+    <details id="owner-notification-panel"
+             class="owner-notification-panel">
+
+      <summary>
+        <strong>Notifications</strong>
+        <span id="notification-count"
+              class="badge badge-info">Loading...</span>
+      </summary>
+
+      <div class="notification-body">
+
+        <button type="button"
+                id="refresh-notifications"
+                class="btn btn-secondary">
+          Refresh
+        </button>
+
+        <p id="notification-status"
+           role="status"
+           aria-live="polite"></p>
+
+        <h3>Appointment Notifications</h3>
+
+        <div id="appointment-notifications"
+             class="notification-list"></div>
+
+        <h3>Vaccination Reminders</h3>
+
+        <div id="reminder-notifications"
+             class="notification-list"></div>
+
+      </div>
+    </details>
+
+<section class="pet-selector-bar">
       <div id="pet-pills" class="pet-pills">
         <span style="color:var(--muted);">Loading your pets...</span>
       </div>
@@ -93,9 +155,10 @@
           <div class="info-row"><span class="info-label">Microchip</span><span id="pet-microchip">—</span></div>
 
           <div style="margin-top:16px;">
-            <button type="button" id="toggle-archive-btn" class="btn btn-secondary" style="width:100%; opacity:0.6; cursor:not-allowed;" disabled title="Archive toggle is deferred beyond P0 MVP">
-              Archive Pet (Coming in P1)
-            </button>
+            <button type="button" id="toggle-archive-btn"
+      class="btn btn-secondary" style="width:100%;" disabled>
+      Archive Pet
+    </button>
           </div>
         </div>
 
@@ -107,14 +170,17 @@
     Keep track of your pet's diet, habits and daily routines.
   </p>
 
-  <form id="personal-details-form">
+  <p id="private-notes-status"
+          class="private-status" role="status"
+          aria-live="polite"></p>
+        <form id="personal-details-form">
     <label for="personal_notes">Private Notes</label>
 
     <textarea
       id="personal_notes"
       class="form-control"
       rows="3"
-      placeholder="Private notes are currently unavailable."
+      placeholder="Enter your private care notes..." maxlength="10000"
       disabled
     ></textarea>
 
@@ -131,14 +197,16 @@
   <div class="gallery-header">
     <h3>Personal Photo Gallery</h3>
 
-    <button type="button"
-            class="btn btn-secondary"
-            disabled>
+    <button type="button" id="add-pet-photo-btn"
+      class="btn btn-secondary" disabled>
       + Add Photo
     </button>
   </div>
 
-  <div id="pet-photos-grid" class="photo-grid">
+  <p id="private-photos-status"
+          class="private-status" role="status"
+          aria-live="polite"></p>
+        <div id="pet-photos-grid" class="photo-grid">
     <div class="gallery-empty">
       <svg width="36" height="36"
            viewBox="0 0 24 24"
@@ -152,14 +220,14 @@
 
       <strong>Personal Photos</strong>
 
-      <p>Photo uploads are currently unavailable.</p>
+      <p>No personal photos yet.</p>
     </div>
   </div>
 
   <form id="photo-upload-form" hidden>
     <input type="file"
            id="pet-photo-input"
-           accept="image/*"
+           accept="image/jpeg,image/png,image/webp"
            disabled>
   </form>
 
@@ -381,7 +449,8 @@
 
   <p id="tour-description"></p>
 
-  <div class="tour-actions">
+  <p id="tour-save-status" role="status" aria-live="polite"></p>
+<div class="tour-actions">
     <button type="button" id="tour-skip" class="btn btn-secondary">
       Skip
     </button>

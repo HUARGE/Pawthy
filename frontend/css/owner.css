@@ -1517,3 +1517,349 @@ summary:focus-visible {
     width: 100%;
   }
 }
+
+/* Owner private profile integration */
+
+.private-status {
+  font-size: 0.85rem;
+  margin: 8px 0 12px;
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+
+.private-status:empty {
+  display: none;
+}
+
+.private-status.private-error {
+  color: var(--danger, #b91c1c);
+}
+
+.personal-gallery-card .photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.personal-gallery-card .gallery-empty {
+  grid-column: 1 / -1;
+}
+
+.personal-gallery-card .photo-card img {
+  height: 150px;
+  object-fit: cover;
+}
+
+.personal-gallery-card .photo-del-btn {
+  padding: 6px 10px;
+}
+
+.personal-gallery-card .photo-card p {
+  padding: 12px;
+}
+
+#personal_notes {
+  width: 100%;
+  resize: vertical;
+  min-height: 110px;
+}
+
+#toggle-archive-btn:disabled,
+#add-pet-photo-btn:disabled,
+#personal-details-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .personal-gallery-card .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Pet birthday celebration */
+
+.birthday-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  padding: 24px;
+  margin-bottom: 22px;
+  background: var(--mint);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.birthday-icon {
+  font-size: 36px;
+  background: var(--surface);
+  border-radius: 16px;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.birthday-content {
+  flex: 1;
+  padding-right: 20px;
+}
+
+.birthday-content h3 {
+  color: var(--primary);
+  margin-bottom: 5px;
+  font-size: 1.3rem;
+}
+
+.birthday-content p {
+  font-size: 0.9rem;
+}
+
+.birthday-content small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.birthday-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 25px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+@media (max-width: 600px) {
+  .birthday-banner {
+    padding: 18px;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .birthday-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
+  }
+
+  .birthday-content h3 {
+    font-size: 1.1rem;
+  }
+}
+
+/* Owner notification center */
+
+.owner-notification-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.owner-notification-panel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  color: var(--primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.owner-notification-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.owner-notification-panel summary::after {
+  content: "+";
+  font-size: 1.4rem;
+}
+
+.owner-notification-panel[open] summary::after {
+  content: "-";
+}
+
+#notification-count {
+  margin-left: auto;
+}
+
+.notification-body {
+  padding: 0 22px 22px;
+}
+
+.notification-body h3 {
+  color: var(--primary);
+  margin: 20px 0 12px;
+  font-size: 1rem;
+}
+
+.notification-list {
+  display: grid;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.notification-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.notification-unread {
+  border-left: 4px solid var(--primary);
+}
+
+.notification-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-content h4 {
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.notification-content small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.notification-read-btn {
+  font-size: 0.8rem;
+}
+
+#notification-status,
+#tour-save-status {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+#notification-status:empty,
+#tour-save-status:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .notification-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .notification-actions {
+    flex-wrap: wrap;
+  }
+
+  .notification-body {
+    padding: 0 14px 14px;
+  }
+
+  .owner-notification-panel summary {
+    padding: 14px;
+  }
+}
+
+/* Contextual guided tour */
+
+#owner-tour-dialog[open] {
+  position: fixed;
+  inset: auto;
+  top: 16px;
+  left: 16px;
+  margin: 0;
+  width: min(350px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 20px;
+  border: 1px solid var(--primary);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+  z-index: 1002;
+  overflow-y: auto;
+}
+
+#owner-tour-dialog::backdrop {
+  background: transparent;
+}
+
+#tour-title {
+  font-size: 1.15rem;
+  margin-bottom: 10px;
+}
+
+#tour-description {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+#tour-progress {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.tour-highlight {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px var(--mint);
+  scroll-margin: 90px;
+}
+
+.tour-pointer-arrow {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  transform: translate(-50%, -50%) rotate(45deg);
+  z-index: 1001;
+  pointer-events: none;
+}
+
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tour-actions .btn {
+  font-size: 0.8rem;
+  padding: 9px 12px;
+}
+
+@media (max-width: 600px) {
+  #owner-tour-dialog[open] {
+    padding: 16px;
+  }
+
+  #tour-description {
+    font-size: 0.85rem;
+  }
+}
