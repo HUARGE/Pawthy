@@ -980,3 +980,540 @@ body.dark .pawthy-logo {
     flex: 1;
   }
 }
+/* Owner acceptance fixes */
+
+#tab-medical .record-item,
+#tab-vaccines .record-item,
+#tab-appointments .record-item {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.record-header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.two-col-grid > * {
+  min-width: 0;
+}
+
+#medical-records-list p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.owner-calendar-card {
+  margin-top: 20px;
+}
+
+.owner-calendar-card h3 {
+  color: var(--primary);
+}
+
+.calendar-description {
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin-top: 8px;
+}
+
+.owner-calendar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+#owner-week-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.owner-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.owner-availability-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(100%, 250px), 1fr)
+  );
+  gap: 12px;
+}
+
+.owner-calendar-slot {
+  min-width: 0;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.owner-calendar-slot p {
+  font-size: 0.9rem;
+  color: var(--text);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+#photo-upload-form {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .owner-calendar-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .owner-availability-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #tab-appointments .calendar-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .record-header strong {
+    overflow-wrap: anywhere;
+  }
+}
+/* Daily Health Log acceptance improvements */
+
+#tab-journal .symptom-category {
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+}
+
+#tab-journal .symptom-category summary {
+  text-transform: none;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#tab-journal .symptom-category:has(.symptom-checkbox:checked) {
+  border-color: var(--primary);
+  background: var(--mint);
+}
+
+#tab-journal .symptom-options {
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(100%, 145px), 1fr)
+  );
+  gap: 6px;
+}
+
+#tab-journal .health-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 14px 10px;
+}
+
+#tab-journal .health-stat span {
+  color: var(--text);
+  font-size: 1.9rem;
+}
+
+#tab-journal .health-stat p {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+#tab-journal .health-analytics-section {
+  border-top-color: var(--border);
+}
+
+#tab-journal .health-analytics-section h4 {
+  color: var(--text);
+}
+
+#tab-journal .trend-indicator {
+  max-width: 30px;
+  border-radius: 6px;
+}
+
+#tab-journal .trend-no-data {
+  background: var(--border);
+  opacity: 1;
+  border: 1px dashed var(--muted);
+}
+
+#tab-journal .health-trend-grid {
+  gap: 10px 5px;
+}
+
+#tab-journal .symptom-frequency-header span,
+#tab-journal .symptom-frequency-header strong {
+  color: var(--text);
+}
+
+#tab-journal .symptom-frequency-track {
+  height: 9px;
+  background: var(--background);
+}
+
+#tab-journal .symptom-frequency-bar {
+  background: var(--primary);
+}
+/* Password visibility */
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 75px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Owner profile dashboard improvements */
+
+.owner-dashboard .topbar-actions {
+  gap: 8px !important;
+  flex-wrap: wrap;
+}
+
+.owner-dashboard .brand-link {
+  gap: 8px !important;
+}
+
+.pet-details-card h3,
+.personal-notes-card h3,
+.personal-gallery-card h3 {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.profile-muted {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 8px 0 16px;
+}
+
+.personal-notes-card textarea {
+  margin: 8px 0 14px;
+  resize: vertical;
+}
+
+.gallery-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.personal-gallery-card .photo-grid {
+  display: block;
+}
+
+.gallery-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 170px;
+  padding: 20px;
+  text-align: center;
+  background: var(--background);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.gallery-empty svg {
+  color: var(--primary);
+}
+
+.gallery-empty strong {
+  color: var(--text);
+}
+
+.gallery-empty p {
+  font-size: 0.85rem;
+}
+
+#pet-profile-content {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.pet-details-card .info-row {
+  padding: 10px 0;
+  gap: 12px;
+}
+
+.pet-details-card .info-row span {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  #pet-profile-content {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-dashboard .topbar {
+    flex-wrap: wrap;
+    gap: 10px !important;
+    padding: 12px 16px;
+  }
+
+  .owner-dashboard .topbar-actions {
+    gap: 6px !important;
+  }
+}
+/* Final owner acceptance */
+
+.field-feedback {
+  display: block;
+  margin-top: 6px;
+  color: var(--danger);
+  font-size: 0.8rem;
+}
+
+.field-feedback:empty {
+  display: none;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 75px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.owner-care-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.care-summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+
+.care-summary-card:hover {
+  border-color: var(--primary);
+}
+
+.care-summary-card span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.care-summary-card strong {
+  color: var(--primary);
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.care-summary-card small {
+  color: var(--muted);
+}
+
+.owner-dashboard .topbar {
+  gap: 12px !important;
+}
+
+.owner-dashboard .topbar-actions {
+  gap: 8px !important;
+  flex-wrap: wrap;
+}
+
+.owner-dashboard .nav-tabs {
+  gap: 6px;
+}
+
+.owner-dashboard .tab-btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.owner-dashboard .card,
+.owner-dashboard .record-item,
+.owner-dashboard .info-row {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.owner-dashboard input,
+.owner-dashboard textarea,
+.owner-dashboard select {
+  max-width: 100%;
+}
+
+.owner-dashboard .record-header {
+  flex-wrap: wrap;
+}
+
+.owner-dashboard .record-item p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-theme="dark"] {
+  --primary: #87C8AD;
+  --muted: #B0C1B8;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .tab-btn.active {
+  color: #10251C;
+}
+
+[data-theme="dark"] .health-stat p,
+[data-theme="dark"] .health-stat span {
+  color: var(--text);
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--muted);
+}
+
+[data-theme="dark"] .password-toggle {
+  color: var(--primary);
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+#owner-tour-dialog {
+  max-width: calc(100vw - 32px);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .owner-dashboard .topbar {
+    position: static;
+    padding: 12px 16px;
+  }
+
+  .owner-dashboard .container {
+    padding: 16px 12px 30px;
+  }
+
+  .owner-dashboard .card {
+    padding: 18px;
+  }
+
+  #pet-profile-content {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-dashboard .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .owner-dashboard .tab-btn {
+    padding: 12px 8px;
+    font-size: 0.82rem;
+  }
+
+  .owner-dashboard .pet-selector-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .owner-calendar-controls {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .owner-care-summary {
+    gap: 8px;
+  }
+
+  .care-summary-card {
+    padding: 12px;
+  }
+
+  .owner-dashboard .card {
+    padding: 14px;
+  }
+
+  .owner-dashboard .brand-link {
+    font-size: 1.1rem !important;
+  }
+
+  .owner-dashboard .pawthy-logo-sm {
+    width: 38px;
+    height: 38px;
+  }
+
+  .owner-dashboard .topbar-actions .btn {
+    font-size: 0.78rem;
+    padding: 8px 10px;
+  }
+
+  .owner-dashboard .topbar-actions {
+    width: 100%;
+  }
+}

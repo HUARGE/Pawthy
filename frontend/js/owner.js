@@ -14,7 +14,16 @@ const alertBox = document.getElementById("dash-alert");
 let pets = [];
 let selectedPet = null;
 let editingObservationId = null;
+let reminderRequestId = 0;
+let appointmentRequestId = 0;
 const ownerId = sessionStorage.getItem("pawthy_owner_id");
+const activeTabKey = ownerId
+  ? `pawthy_active_tab_${ownerId}`
+  : null;
+  const selectedPetKey = ownerId
+  ? `pawthy_selected_pet_${ownerId}`
+  : null;
+
 
 const draftKey = ownerId
   ? `pawthy_health_draft_${ownerId}`
@@ -106,7 +115,7 @@ document.getElementById("obs-cancel-edit-btn").textContent =
       draft.observedAt;
 
     await loadAllSelectedPetData();
-    
+
 
 document.querySelector('[data-tab="tab-journal"]')?.click();
 
@@ -248,7 +257,18 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
     btn.classList.add("active");
+    if (activeTabKey) {
+  sessionStorage.setItem(activeTabKey, btn.dataset.tab);
+}
     document.getElementById(btn.dataset.tab).classList.remove("hidden");
+
+    if (btn.dataset.tab === "tab-vaccines") {
+      void loadVaccinationReminders();
+    }
+
+    if (btn.dataset.tab === "tab-appointments") {
+      void loadAppointments();
+    }
   });
 });
 
@@ -264,6 +284,12 @@ async function loadPets() {
       document.getElementById("no-pet-msg").classList.remove("hidden");
       document.getElementById("pet-profile-content").classList.add("hidden");
       selectedPet = null;
+
+      document.getElementById("owner-care-summary")
+        ?.classList.add("hidden");
+      await loadVaccinationReminders();
+      document.getElementById("vaccine-history-list").innerHTML =
+        emptyStateHtml("Select a pet to view vaccination records.");
       return;
     }
 
@@ -271,7 +297,13 @@ async function loadPets() {
     document.getElementById("pet-profile-content").classList.remove("hidden");
 
     if (!selectedPet || !pets.some((p) => String(p.id) === String(selectedPet.id))) {
-      selectedPet = pets[0];
+      const savedPetId = selectedPetKey
+  ? sessionStorage.getItem(selectedPetKey)
+  : null;
+
+selectedPet = pets.find(
+  p => String(p.id) === savedPetId
+) || pets[0];
     } else {
       selectedPet = pets.find((p) => String(p.id) === String(selectedPet.id));
     }
@@ -349,13 +381,41 @@ document.getElementById("include-archived-toggle")
     await loadPets();
   });
 
+function updateCareSummary(id, value) {
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.textContent = String(value);
+  }
+}
+
+document.querySelectorAll("[data-care-tab]").forEach(button => {
+  button.addEventListener("click", () => {
+    const tab = Array.from(
+      document.querySelectorAll(".tab-btn")
+    ).find(item => item.dataset.tab === button.dataset.careTab);
+
+    tab?.click();
+  });
+});
+
 async function loadAllSelectedPetData() {
   if (!selectedPet) return;
+
+  document.getElementById("owner-care-summary")
+    ?.classList.remove("hidden");
+  if (selectedPetKey) {
+  sessionStorage.setItem(
+    selectedPetKey,
+    String(selectedPet.id)
+  );
+}
   renderPetProfile();
   await Promise.all([
     loadObservations(),
     loadMedicalRecords(),
     loadVaccinations(),
+    loadVaccinationReminders(),
   ]);
 }
 
@@ -373,26 +433,31 @@ function renderPetProfile() {
       p.species_code === "OTHER" && p.other_species_name
         ? `OTHER (${p.other_species_name})`
         : p.species_code;
-    subBreed.textContent = [speciesLabel, p.breed].filter(Boolean).join(" • ");
+    subBreed.textContent = [
+  p.species_code === "OTHER" && p.other_species_name
+    ? `Other (${p.other_species_name})`
+    : formatOwnerLabel(p.species_code),
+  p.breed
+].filter(Boolean).join(" • ");
   }
 
   const badge = document.getElementById("pet-status-badge");
-  badge.textContent = isArchived ? "ARCHIVED" : p.clinical_status || "—";
+  badge.textContent = isArchived ? "Archived" : formatOwnerLabel(p.clinical_status);
   badge.className = `badge ${isArchived ? "badge-warning" : "badge-success"}`;
 
   document.getElementById("pet-species").textContent =
     p.species_code === "OTHER" && p.other_species_name
       ? `OTHER (${p.other_species_name})`
-      : p.species_code || "—";
+      : formatOwnerLabel(p.species_code);
   document.getElementById("pet-breed").textContent = p.breed || "—";
-  document.getElementById("pet-sex").textContent = p.sex || "—";
+  document.getElementById("pet-sex").textContent = formatOwnerLabel(p.sex);
 
   const accuracyTag = p.birth_date_accuracy === "ESTIMATED" ? " (Estimated)" : "";
   document.getElementById("pet-birth").textContent = p.date_of_birth
-    ? `${p.date_of_birth}${accuracyTag}`
+    ? `${formatOwnerDate(p.date_of_birth)}${accuracyTag}`
     : "—";
 
-  document.getElementById("pet-lifestage").textContent = p.life_stage || "—";
+  document.getElementById("pet-lifestage").textContent = formatOwnerLabel(p.life_stage);
   document.getElementById("pet-microchip").textContent =
     p.microchip_status === "YES" ? p.microchip_number || "Yes" : "No";
 
@@ -453,8 +518,8 @@ async function loadSymptoms() {
       .map(([category, items]) => {
         const safeCat = escapeHtml(category);
         return `
-        <details class="symptom-category" open>
-  <summary>${escapeHtml(category.replaceAll("_", " "))}</summary>
+        <details class="symptom-category" >
+  <summary>${escapeHtml(formatOwnerLabel(category))}</summary>
   <div class="symptom-options">
             ${items
               .map((s) => {
@@ -813,7 +878,7 @@ if (sortedSymptoms.length === 0) {
           <div class="symptom-frequency-header">
             <span>${escapeHtml(label)}</span>
             <strong>
-              ${count} ${count === 1 ? "day" : "days"}
+              ${count} / ${period} days
             </strong>
           </div>
 
@@ -959,7 +1024,7 @@ listEl.innerHTML = filteredItems
           : (obs.observations || [])
               .map(
                 (o) =>
-                  `<span class="badge badge-warning">${escapeHtml(o.symptom_code)}${
+                  `<span class="badge badge-warning">${escapeHtml(formatOwnerLabel(o.symptom_code))}${
                     o.custom_description ? `: ${escapeHtml(o.custom_description)}` : ""
                   }</span>`
               )
@@ -968,7 +1033,7 @@ listEl.innerHTML = filteredItems
         return `
           <div class="record-item">
             <div class="record-header">
-              <strong>${escapeHtml(new Date(obs.observed_at).toLocaleString("tr-TR"))}</strong>
+              <strong>${escapeHtml(formatAppointmentTime(obs.observed_at))}</strong>
               <div style="display:flex; gap:6px;">
                 <button type="button" class="btn btn-secondary edit-obs-btn" data-obs-id="${escapeHtml(obs.id)}" style="padding:4px 10px; font-size:0.8rem;">Edit</button>
                 <button type="button" class="btn btn-danger del-obs-btn" data-obs-id="${escapeHtml(obs.id)}" style="padding:4px 10px; font-size:0.8rem;">Delete</button>
@@ -1039,8 +1104,8 @@ async function loadMedicalRecords() {
               (r) => `
               <div class="record-item">
                 <div class="record-header">
-                  <strong>${escapeHtml(r.visit_date)}</strong>
-                  <span class="badge badge-info">${escapeHtml(r.visit_type)}</span>
+                  <strong>${escapeHtml(formatOwnerDate(r.visit_date))}</strong>
+                  <span class="badge badge-info">${escapeHtml(formatOwnerLabel(r.visit_type))}</span>
                 </div>
                 ${r.reason_for_visit ? `<p><strong>Reason:</strong> ${escapeHtml(r.reason_for_visit)}</p>` : ""}
                 ${r.clinical_findings ? `<p><strong>Findings:</strong> ${escapeHtml(r.clinical_findings)}</p>` : ""}
@@ -1073,9 +1138,9 @@ async function loadVaccinations() {
               <div class="record-item">
                 <div class="record-header">
                   <strong>${escapeHtml(v.vaccine_name)}</strong>
-                  <span class="badge badge-success">${escapeHtml(v.administration_date)}</span>
+                  <span class="badge badge-success">${escapeHtml(formatOwnerDate(v.administration_date))}</span>
                 </div>
-                ${v.next_due_date ? `<p style="font-size:0.86rem;">Next Due: <strong>${escapeHtml(v.next_due_date)}</strong></p>` : ""}
+                ${v.next_due_date ? `<p style="font-size:0.86rem;">Next Due: <strong>${escapeHtml(formatOwnerDate(v.next_due_date))}</strong></p>` : ""}
                 ${v.additional_notes ? `<p style="font-size:0.85rem; color:var(--muted);">${escapeHtml(v.additional_notes)}</p>` : ""}
               </div>
             `
@@ -1086,76 +1151,324 @@ async function loadVaccinations() {
   }
 }
 
-async function loadVaccinationReminders() {
-  const remEl = document.getElementById("vaccine-reminders-list");
-  try {
-    const reminders = await allItems("/vaccination-reminders");
+function formatOwnerLabel(value) {
+  if (!value) return "—";
 
-    remEl.innerHTML =
-      reminders.length === 0
-        ? emptyStateHtml("No upcoming or overdue vaccination reminders.")
-        : reminders
-            .map((rem) => {
-              const badgeCls =
-                rem.status === "OVERDUE"
-                  ? "badge-danger"
-                  : rem.status === "DUE_TODAY"
-                  ? "badge-warning"
-                  : "badge-info";
-              return `
-                <div class="record-item">
-                  <div class="record-header">
-                    <strong>${escapeHtml(rem.pet_name || "")} — ${escapeHtml(rem.vaccine_name)}</strong>
-                    <span class="badge ${badgeCls}">${escapeHtml(rem.status)}</span>
-                  </div>
-                  <p style="font-size:0.88rem;">Due Date: <strong>${escapeHtml(rem.due_date || rem.next_due_date)}</strong></p>
-                </div>
-              `;
-            })
-            .join("");
-  } catch {
-    remEl.innerHTML = `<p style="color:var(--muted);">Could not load reminders.</p>`;
+  return String(value)
+    .toLowerCase()
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+function formatOwnerDate(value) {
+  if (!value) return "—";
+
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  if (dateOnly) {
+    const [, year, month, day] = dateOnly;
+
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC"
+    }).format(
+      new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+    );
   }
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+}
+
+function formatAppointmentTime(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+}
+
+function ensureReminderHistory() {
+  let history = document.getElementById(
+    "vaccine-reminder-history-list"
+  );
+
+  if (history) return history;
+
+  const active = document.getElementById(
+    "vaccine-reminders-list"
+  );
+
+  const parent = active.closest(".card");
+  const section = document.createElement("div");
+
+  section.className = "card";
+
+  section.innerHTML = `
+    <h3 style="color:var(--primary); margin-bottom:12px;">
+      Reminder History
+    </h3>
+    <div id="vaccine-reminder-history-list"
+         aria-live="polite"></div>
+  `;
+
+  parent.insertAdjacentElement("afterend", section);
+
+  return section.querySelector(
+    "#vaccine-reminder-history-list"
+  );
+}
+
+function reminderRows(reminders, emptyMessage) {
+  if (!reminders.length) {
+    return emptyStateHtml(emptyMessage);
+  }
+
+  return reminders.map(rem => {
+    const badgeClasses = {
+      OVERDUE: "badge-danger",
+      DUE_TODAY: "badge-warning",
+      UPCOMING: "badge-info",
+      COMPLETED: "badge-success",
+      DISCONTINUED: "badge-info"
+    };
+
+    const badgeCls =
+      badgeClasses[rem.status] || "badge-info";
+
+    return `
+      <div class="record-item">
+        <div class="record-header">
+          <strong>
+            ${escapeHtml(rem.pet_name || "")}
+            — ${escapeHtml(rem.vaccine_name)}
+          </strong>
+
+          <span class="badge ${badgeCls}">
+            ${escapeHtml(formatOwnerLabel(rem.status))}
+          </span>
+        </div>
+
+        <p>
+          Due Date:
+          <strong>
+            ${escapeHtml(formatOwnerDate(rem.due_date))}
+          </strong>
+        </p>
+      </div>
+    `;
+  }).join("");
+}
+
+async function loadVaccinationReminders() {
+  const remEl = document.getElementById(
+    "vaccine-reminders-list"
+  );
+
+  const historyEl = ensureReminderHistory();
+  const requestId = ++reminderRequestId;
+
+  updateCareSummary("profile-reminder-count", "—");
+  const petId = selectedPet?.id;
+
+  if (!petId) {
+    remEl.innerHTML = emptyStateHtml(
+      "Select a pet to view vaccination reminders."
+    );
+
+    historyEl.innerHTML = emptyStateHtml(
+      "Select a pet to view reminder history."
+    );
+
+    return;
+  }
+
+  remEl.innerHTML =
+    '<p role="status">Loading vaccination reminders...</p>';
+
+  historyEl.innerHTML =
+    '<p role="status">Loading reminder history...</p>';
+
+  const base = "/vaccination-reminders";
+  const query = `pet_id=${encodeURIComponent(petId)}`;
+
+  const [
+    activeResult,
+    completedResult,
+    discontinuedResult
+  ] = await Promise.allSettled([
+    allItems(`${base}?${query}`),
+    allItems(`${base}?${query}&status=COMPLETED`),
+    allItems(`${base}?${query}&status=DISCONTINUED`)
+  ]);
+
+  if (
+    requestId === reminderRequestId &&
+    selectedPet?.id === petId
+  ) {
+    updateCareSummary(
+      "profile-reminder-count",
+      activeResult.status === "fulfilled"
+        ? activeResult.value.length
+        : "Unavailable"
+    );
+  }
+
+  if (
+    requestId !== reminderRequestId ||
+    selectedPet?.id !== petId
+  ) return;
+
+  remEl.innerHTML =
+    activeResult.status === "fulfilled"
+      ? reminderRows(
+          activeResult.value,
+          "No upcoming or overdue vaccination reminders."
+        )
+      : errorStateHtml(
+          "Could not load vaccination reminders."
+        );
+
+  if (
+    completedResult.status !== "fulfilled" ||
+    discontinuedResult.status !== "fulfilled"
+  ) {
+    historyEl.innerHTML = errorStateHtml(
+      "Could not load reminder history."
+    );
+    return;
+  }
+
+  const history = [
+    ...completedResult.value,
+    ...discontinuedResult.value
+  ].sort((a, b) =>
+    String(b.due_date).localeCompare(String(a.due_date))
+  );
+
+  historyEl.innerHTML = reminderRows(
+    history,
+    "No completed or discontinued reminders."
+  );
 }
 
 async function loadAppointments() {
-  const appEl = document.getElementById("appointments-list");
+  const appEl = document.getElementById(
+    "appointments-list"
+  );
+
+  const requestId = ++appointmentRequestId;
+
+  updateCareSummary("profile-appointment-count", "—");
+
+  appEl.innerHTML =
+    '<p role="status">Loading appointments...</p>';
+
   try {
     const apps = await allItems("/appointments");
 
-    appEl.innerHTML =
-      apps.length === 0
-        ? emptyStateHtml("You have no scheduled appointments.")
-        : apps
-            .map((a) => {
-              const badgeCls = a.status === "CANCELLED" ? "badge-danger" : "badge-success";
-              const petNames = (a.pets || []).map((p) => p.pet_name || p.pet_id).join(", ");
-              return `
-                <div class="record-item">
-                  <div class="record-header">
-                    <strong>${new Date(a.starts_at).toLocaleString("tr-TR")}</strong>
-                    <span class="badge ${badgeCls}">${escapeHtml(a.status)}</span>
-                  </div>
-                  ${petNames ? `<p style="font-size:0.88rem;">Pets: ${escapeHtml(petNames)}</p>` : ""}
-                  ${a.visit_reason ? `<p style="font-size:0.86rem; color:var(--muted);">${escapeHtml(a.visit_reason)}</p>` : ""}
-                </div>
-              `;
-            })
-            .join("");
+    if (requestId !== appointmentRequestId) return;
+
+    const upcoming = apps.filter(appointment =>
+      appointment.status === "CONFIRMED" &&
+      new Date(appointment.starts_at).getTime() >= Date.now()
+    );
+
+    updateCareSummary(
+      "profile-appointment-count",
+      upcoming.length
+    );
+
+    if (requestId !== appointmentRequestId) return;
+
+    appEl.innerHTML = apps.length === 0
+
+      ? emptyStateHtml("You have no appointments.")
+
+      : apps.map(a => {
+          const badgeCls =
+            a.status === "CANCELLED"
+              ? "badge-danger"
+              : "badge-success";
+
+          const petNames = (a.pets || [])
+            .map(p => p.pet_name)
+            .filter(Boolean)
+            .join(", ");
+
+          return `
+            <div class="record-item">
+              <div class="record-header">
+                <strong>
+                  ${escapeHtml(formatAppointmentTime(a.starts_at))}
+                </strong>
+
+                <span class="badge ${badgeCls}">
+                  ${escapeHtml(formatOwnerLabel(a.status))}
+                </span>
+              </div>
+
+              <p>
+                <strong>Ends:</strong>
+                ${escapeHtml(formatAppointmentTime(a.ends_at))}
+              </p>
+
+              ${petNames
+                ? `<p><strong>Pets:</strong> ${escapeHtml(petNames)}</p>`
+                : ""}
+
+              ${a.visit_reason
+                ? `<p><strong>Reason:</strong> ${escapeHtml(a.visit_reason)}</p>`
+                : ""}
+            </div>
+          `;
+        }).join("");
+
   } catch {
-    appEl.innerHTML = `<p style="color:var(--muted);">Could not load appointments.</p>`;
+    if (requestId !== appointmentRequestId) return;
+
+    appEl.innerHTML = errorStateHtml(
+      "Could not load appointments."
+    );
   }
 }
 
 for (const formId of ["personal-details-form", "photo-upload-form"]) {
   const form = document.getElementById(formId);
   for (const control of form.elements) control.disabled = true;
-  const message = document.createElement("p");
-  message.textContent = "Not implemented in this sprint.";
-  form.appendChild(message);
+
 }
 setDefaultObservedAt();
-await Promise.all([loadSymptoms(), loadPets()]);
+await Promise.all([loadSymptoms(), loadPets(), loadAppointments()]);
+const savedTab = activeTabKey
+  ? sessionStorage.getItem(activeTabKey)
+  : null;
+
+if (savedTab) {
+  const savedButton = Array.from(
+    document.querySelectorAll(".tab-btn")
+  ).find(btn => btn.dataset.tab === savedTab);
+
+  savedButton?.click();
+}
 await restoreObservationDraft();
 // First Login Owner Tutorial
 
@@ -1189,6 +1502,12 @@ const tourSteps = [
     description:
       "Follow vaccination history and upcoming vaccination reminders.",
     tab: "tab-vaccines",
+  },
+  {
+    title: "Appointments & Clinic Calendar",
+    description:
+      "Review your appointments and check clinic availability. Contact the clinic to arrange a visit.",
+    tab: "tab-appointments",
   },
 ];
 
@@ -1240,7 +1559,11 @@ function openOwnerTour(replay = false) {
 
 function finishOwnerTour(status) {
   if (tourKey && !isTourReplay) {
-    localStorage.setItem(tourKey, status);
+    try {
+      localStorage.setItem(tourKey, status);
+    } catch {
+      // The tutorial remains usable when storage is unavailable.
+    }
   }
 
   tourDialog.close();

@@ -165,18 +165,5 @@ export function initTheme(toggleBtnId = "theme-toggle") {
 
     btn.textContent =
       next === "dark" ? "☀️ Light" : "🌙 Dark";
-
-    if (getToken()) {
-      try {
-        await apiFetch("/me/theme", {
-          method: "PATCH",
-          body: {
-            theme: next.toUpperCase(),
-          },
-        });
-      } catch {
-        // Optional backend persistence
-      }
-    }
   });
 }
