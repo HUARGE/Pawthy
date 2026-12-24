@@ -1,12 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (() => {
+            let theme = "light";
+            try {
+                const token = sessionStorage.getItem("pawthy_token");
+                const cached = JSON.parse(
+                    sessionStorage.getItem("pawthy_vet_theme_cache") || "null"
+                );
+                if (token && cached?.token === token &&
+                    ["LIGHT", "DARK"].includes(cached.theme)) {
+                    theme = cached.theme.toLowerCase();
+                }
+            } catch {}
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pawthy | Clinical Records</title>
     <link rel="stylesheet" href="css/vet.css?v=sprint4-final-logo">
     <link rel="icon" type="image/png" href="assets/pawthy-logo.png">
-    <script src="js/vet.js?v=sprint4-navigation-final1" defer></script>
+    <script src="js/vet.js?v=sprint4-theme-flash-fix" defer></script>
 </head>
 
 <body class="vet-page">
