@@ -1,12 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (() => {
+            let theme = "light";
+            try {
+                const token = sessionStorage.getItem("pawthy_token");
+                const cached = JSON.parse(
+                    sessionStorage.getItem("pawthy_vet_theme_cache") || "null"
+                );
+                if (token && cached?.token === token &&
+                    ["LIGHT", "DARK"].includes(cached.theme)) {
+                    theme = cached.theme.toLowerCase();
+                }
+            } catch {}
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pawthy | Pet Owners</title>
     <link rel="stylesheet" href="css/vet.css?v=sprint4-final-logo">
     <link rel="icon" type="image/png" href="assets/pawthy-logo.png">
-    <script src="js/vet.js?v=sprint4-navigation-final1" defer></script>
+    <script src="js/vet.js?v=sprint4-theme-flash-fix" defer></script>
 </head>
 
 <body class="vet-page">
@@ -66,7 +82,6 @@
                 <table class="owners-table">
                     <thead>
                         <tr>
-                            <th>Owner ID</th>
                             <th>Full Name</th>
                             <th>Phone Number</th>
                             <th>Email</th>
@@ -90,7 +105,7 @@
             <h2>Create Pet Owner</h2>
             <p>Create a new account for a pet owner.</p>
 
-            <form id="createOwnerForm">
+            <form id="createOwnerForm" novalidate>
 
                 <label for="ownerFullName">Full Name</label>
                 <input
@@ -107,11 +122,12 @@
                     required
                 >
 
-                <label for="ownerEmail">Email (Optional)</label>
+                <label for="ownerEmail">Email</label>
                 <input
                     type="email"
                     id="ownerEmail"
                     maxlength="254"
+                    required
                 >
 
                 <p id="createOwnerError" role="alert"></p>
