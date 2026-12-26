@@ -1,20 +1,22 @@
+import os
 import unittest
 from uuid import uuid4
-from playwright.sync_api import sync_playwright, expect
 
+from playwright.sync_api import expect, sync_playwright
 
 BASE_URL = "http://localhost:8001/frontend"
-PASSWORD = "Pawthy-Test-123!"
+PASSWORD = os.getenv("TEST_PASSWORD")
 
 
+@unittest.skipUnless(os.getenv("APP_ENV") == "test" and PASSWORD, "Requires isolated test server")
 class Sprint4E2ETests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
         cls.browser = cls.playwright.chromium.launch(
-            headless=False,
-            slow_mo=300
+            headless=True,
+            executable_path=os.getenv("CHROMIUM_PATH")
         )
 
     @classmethod
@@ -112,6 +114,10 @@ class Sprint4E2ETests(unittest.TestCase):
 
         expect(updated_record).to_be_visible()
         expect(record).to_have_count(0)
+
+        self.page.once("dialog", lambda dialog: dialog.dismiss())
+        updated_record.locator(".del-obs-btn").click()
+        expect(updated_record).to_be_visible()
 
         self.page.once("dialog", lambda dialog: dialog.accept())
         updated_record.locator(".del-obs-btn").click()

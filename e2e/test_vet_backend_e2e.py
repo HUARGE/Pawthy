@@ -32,7 +32,7 @@ class VetBackendE2ETests(unittest.TestCase):
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
         cls.browser = cls.playwright.chromium.launch(
-            headless=True
+            headless=True, executable_path=os.getenv("CHROMIUM_PATH")
         )
 
     @classmethod
